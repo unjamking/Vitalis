@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 340,
-    backgroundColor: colors.primaryStrong,
+    backgroundColor: colors.header,
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
   },

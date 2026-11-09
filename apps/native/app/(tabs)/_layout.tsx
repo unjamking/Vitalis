@@ -22,7 +22,7 @@ export default function TabLayout() {
           paddingBottom: bottom,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          backgroundColor: 'rgba(255,255,255,0.98)',
+          backgroundColor: colors.chrome,
           shadowColor: shadows.floating.shadowColor,
           shadowOpacity: 0.08,
           shadowRadius: 12,

@@ -1,8 +1,11 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { ScrollView, ScrollViewProps, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { ScrollViewProps, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { colors, radius } from '@/lib/theme';
 
 // Kept for callers; every screen now shares the welcome screen's deep green, except emergencies (red).
@@ -28,7 +31,9 @@ interface AppScreenProps {
 
 /**
  * The app's page: a deep green backdrop (like the welcome screen) carrying the title, with the
- * content's white cards rising over its rounded edge onto the off-white page.
+ * content's white cards rising over its rounded edge onto the off-white page. Scrolling carries the
+ * backdrop and big title away and a slim bar with the title (and the page's action) takes over,
+ * the way iOS large titles collapse.
  */
 export function AppScreen({
   tone = 'primary',
@@ -45,7 +50,7 @@ export function AppScreen({
   scrollProps,
 }: AppScreenProps) {
   const insets = useSafeAreaInsets();
-  const ground = tone === 'critical' ? colors.destructive : colors.primaryStrong;
+  const ground = tone === 'critical' ? colors.destructive : colors.header;
   // The backdrop ends a little below the header, so the first card overlaps its edge.
   const [backdropH, setBackdropH] = useState(insets.top + 120);
 
@@ -53,7 +58,17 @@ export function AppScreen({
   // (Back, swipe-back) should find it exactly as it was. Tab switches cross-fade in the tab bar.
   const appear = useSharedValue(0);
   useEffect(() => { appear.set(withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) })); }, [appear]);
-  const headerIn = useAnimatedStyle(() => ({ opacity: 0.4 + appear.get() * 0.6 }));
+  // Collapsing title: the big one fades as it slides under the bar, the bar's small one fades in.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => { scrollY.set(e.contentOffset.y); });
+  const [collapsed, setCollapsed] = useState(false); // only so the bar's action is tappable when shown
+  useAnimatedReaction(() => scrollY.get() > COLLAPSE_AT, (now, before) => { if (now !== before) scheduleOnRN(setCollapsed, now); });
+  const backdropMove = useAnimatedStyle(() => ({ transform: [{ translateY: -scrollY.get() }] }));
+  const barIn = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [COLLAPSE_AT - 16, COLLAPSE_AT + 8], [0, 1], Extrapolation.CLAMP) }));
+
+  const headerIn = useAnimatedStyle(() => ({
+    opacity: (0.4 + appear.get() * 0.6) * interpolate(scrollY.get(), [0, COLLAPSE_AT], [1, 0], Extrapolation.CLAMP),
+  }));
   const contentIn = useAnimatedStyle(() => ({ opacity: appear.get(), transform: [{ translateY: (1 - appear.get()) * 10 }] }));
 
   const body = (
@@ -79,14 +94,21 @@ export function AppScreen({
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <View pointerEvents="none" style={[styles.backdrop, { height: backdropH, backgroundColor: ground }]}>
+      {/* Reaches far above the screen, so pulling down past the top still shows green. */}
+      <Animated.View pointerEvents="none" style={[styles.backdrop, { height: backdropH + OVERSCROLL, backgroundColor: ground }, backdropMove]}>
         <View style={styles.glow} />
-      </View>
+      </Animated.View>
       <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
         {scroll ? (
-          <ScrollView contentContainerStyle={[styles.scroll, contentContainerStyle]} showsVerticalScrollIndicator={false} {...scrollProps}>
+          <Animated.ScrollView
+            contentContainerStyle={[styles.scroll, contentContainerStyle]}
+            showsVerticalScrollIndicator={false}
+            {...scrollProps}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+          >
             {body}
-          </ScrollView>
+          </Animated.ScrollView>
         ) : (
           body
         )}
@@ -96,16 +118,31 @@ export function AppScreen({
           </SafeAreaView>
         ) : null}
       </SafeAreaView>
+      {scroll ? (
+        <Animated.View
+          pointerEvents={collapsed ? 'box-none' : 'none'}
+          style={[styles.bar, { height: insets.top + BAR, paddingTop: insets.top, backgroundColor: ground }, barIn]}
+          accessibilityElementsHidden={!collapsed}
+          importantForAccessibility={collapsed ? 'auto' : 'no-hide-descendants'}
+        >
+          <Text style={styles.barTitle} numberOfLines={1}>{title}</Text>
+          {action ? <View style={styles.barAction}>{action}</View> : null}
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
+
+const BAR = 52; // the slim bar under the status bar
+const COLLAPSE_AT = 44; // scroll distance at which the big title has gone under the bar
+const OVERSCROLL = 600;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   backdrop: {
     position: 'absolute',
-    top: 0,
+    top: -OVERSCROLL,
     left: 0,
     right: 0,
     borderBottomLeftRadius: 36,
@@ -115,7 +152,7 @@ const styles = StyleSheet.create({
   // One soft light in the corner, like the welcome screen: depth without decoration.
   glow: {
     position: 'absolute',
-    top: -140,
+    top: OVERSCROLL - 140,
     right: -90,
     width: 300,
     height: 300,
@@ -123,6 +160,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     opacity: 0.07,
   },
+  bar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 64,
+  },
+  barTitle: { color: '#fff', fontSize: 17, fontWeight: '700', letterSpacing: -0.2 },
+  barAction: { position: 'absolute', right: 16, bottom: 4 },
   scroll: { paddingTop: 10, paddingBottom: 136 },
   body: { gap: 16, paddingHorizontal: 16 },
   header: { paddingTop: 6, paddingBottom: 10, gap: 12 },
@@ -145,7 +194,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: 'rgba(243,247,247,0.97)',
+    backgroundColor: colors.chrome,
   },
-  footerSafe: { backgroundColor: 'rgba(243,247,247,0.97)' },
+  footerSafe: { backgroundColor: colors.chrome },
 });

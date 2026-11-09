@@ -56,8 +56,8 @@ export default function RootLayout() {
               <Stack.Screen name="doctor-application" options={{ animation: 'slide_from_right' }} />
             </Stack>
           </AuthGate>
-          <Toaster position="top-center" />
-          <StatusBar style="dark" />
+          <Toaster position="top-center" theme="system" />
+          <StatusBar style="auto" />
         </Provider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -1,4 +1,5 @@
-import { colors } from './theme';
+// Plain hex: these colours are written into SVG markup, so they cannot be iOS dynamic colours.
+import { lightColors as colors } from './theme';
 
 // One illustration set for the first-aid courses, keyed by course slug.
 // Shared grammar: 96×96, soft teal disc, ink outlines (2.5), white bodies,

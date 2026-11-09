@@ -51,6 +51,7 @@ export interface AuthUser {
   weightKg?: number;
   illnesses?: string[];
   disabilities?: string[];
+  emergencyContact?: { name?: string; phone: string } | null;
 }
 
 interface AuthState {

@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.muted,
   },
-  chipActive: { backgroundColor: colors.primaryStrong },
+  chipActive: { backgroundColor: colors.header },
   chipText: { color: colors.mutedForeground, fontSize: 13, fontWeight: '700' },
   chipTextActive: { color: '#fff' },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },

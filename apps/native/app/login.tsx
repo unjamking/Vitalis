@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 360,
-    backgroundColor: colors.primaryStrong,
+    backgroundColor: colors.header,
     borderBottomLeftRadius: 48,
     borderBottomRightRadius: 48,
     overflow: 'hidden',
