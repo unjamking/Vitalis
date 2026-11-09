@@ -142,8 +142,11 @@ export default function SupplyScreen() {
   const [sendingInquiry, setSendingInquiry] = useState(false);
   const [submittingRequest, setSubmittingRequest] = useState(false);
   const [requestCategory, setRequestCategory] = useState<QueueCategory>('blood');
-  const [resourceType, setResourceType] = useState(user?.bloodType ? `${user.bloodType} blood` : '');
-  const [quantityLabel, setQuantityLabel] = useState('1 unit');
+  // Prefills in the app's language: they become the request's own words.
+  const ownBlood = user?.bloodType ? t('{type} blood', { type: user.bloodType }) : '';
+  const oneUnit = t('1 unit');
+  const [resourceType, setResourceType] = useState(ownBlood);
+  const [quantityLabel, setQuantityLabel] = useState(oneUnit);
   const [urgency, setUrgency] = useState<Urgency>('urgent');
   const [notes, setNotes] = useState('');
 
@@ -184,12 +187,12 @@ export default function SupplyScreen() {
   const pickCategory = (category: QueueCategory) => {
     setRequestCategory(category);
     if (category === 'blood' && user?.bloodType) {
-      setResourceType((current) => current.trim() ? current : `${user.bloodType} blood`);
-      setQuantityLabel((current) => current.trim() ? current : '1 unit');
+      setResourceType((current) => current.trim() ? current : ownBlood);
+      setQuantityLabel((current) => current.trim() ? current : oneUnit);
       return;
     }
-    setResourceType((current) => (current === `${user?.bloodType} blood` ? '' : current));
-    setQuantityLabel((current) => (current === '1 unit' ? '' : current));
+    setResourceType((current) => (current === ownBlood ? '' : current));
+    setQuantityLabel((current) => (current === oneUnit ? '' : current));
   };
 
   const onRefresh = async () => {
@@ -238,7 +241,7 @@ export default function SupplyScreen() {
       setMessageDraft('');
       setSelectedExchangeId(null);
       if (requestCategory !== 'blood' || !user?.bloodType) setResourceType('');
-      setQuantityLabel(requestCategory === 'blood' ? '1 unit' : '');
+      setQuantityLabel(requestCategory === 'blood' ? oneUnit : '');
       await loadData();
       setTab('queue');
       toast.success(t('Request added to the queue'), {

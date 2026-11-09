@@ -166,14 +166,19 @@ export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 export async function loadSession() {
-  const [at, rt, userRaw] = await Promise.all([
-    storage.getItem('at'),
-    storage.getItem('rt'),
-    storage.getItem('user'),
-  ]);
-  store.dispatch(hydrate({
-    accessToken: at,
-    refreshToken: rt,
-    user: userRaw ? (JSON.parse(userRaw) as AuthUser) : null,
-  }));
+  try {
+    const [at, rt, userRaw] = await Promise.all([
+      storage.getItem('at'),
+      storage.getItem('rt'),
+      storage.getItem('user'),
+    ]);
+    store.dispatch(hydrate({
+      accessToken: at,
+      refreshToken: rt,
+      user: userRaw ? (JSON.parse(userRaw) as AuthUser) : null,
+    }));
+  } catch {
+    // Unreadable keychain or a corrupt saved user: open signed out rather than hang on the splash.
+    store.dispatch(hydrate({ accessToken: null, refreshToken: null, user: null }));
+  }
 }

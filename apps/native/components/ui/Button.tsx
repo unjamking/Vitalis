@@ -73,7 +73,6 @@ export const Button = forwardRef<View, ButtonProps>(
         disabled={isDisabled}
         accessibilityRole="button"
         accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
-        onPressIn={(e) => { tick(); props.onPressIn?.(e); }}
         style={({ pressed }) => [
           styles.base,
           variantBox[variant],
@@ -83,6 +82,7 @@ export const Button = forwardRef<View, ButtonProps>(
           style,
         ]}
         {...props}
+        onPress={(e) => { tick(); props.onPress?.(e); }}
       >
         {loading ? (
           <ActivityIndicator color={variantText[variant].color as string} />

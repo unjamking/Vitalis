@@ -8,6 +8,7 @@ import { useWakeWord, useWakeWordEnabled, wakeWordSupported } from '@/lib/wakeWo
 import { MicIndicator } from '@/components/MicIndicator';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { Provider, useSelector } from 'react-redux';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,6 +19,10 @@ import 'react-native-reanimated';
 import { colors } from '@/lib/theme';
 import { loadSession, RootState, store } from '@/lib/store';
 import { refreshUser } from '@/lib/session';
+
+// The splash stays up until the saved session is read, then fades: no blank frame in between.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ duration: 250, fade: true });
 
 export default function RootLayout() {
   useEffect(() => { void loadSession(); }, []);
@@ -112,6 +117,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   // Rendering routes before the stored session loads fires unauthenticated requests,
   // and the 401 handler would then wipe the saved session.
+  useEffect(() => { if (hydrated) SplashScreen.hideAsync().catch(() => {}); }, [hydrated]);
   if (!hydrated) return null;
   return <>{children}{listening ? <MicIndicator /> : null}</>;
 }

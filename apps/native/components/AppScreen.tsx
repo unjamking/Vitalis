@@ -1,9 +1,8 @@
-import { ReactNode, useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { ReactNode, useEffect, useState } from 'react';
 import { ScrollView, ScrollViewProps, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, radius } from '@/lib/theme';
 
 // Kept for callers; every screen now shares the welcome screen's deep green, except emergencies (red).
@@ -48,16 +47,12 @@ export function AppScreen({
   const insets = useSafeAreaInsets();
   const ground = tone === 'critical' ? colors.destructive : colors.primaryStrong;
   // The backdrop ends a little below the header, so the first card overlaps its edge.
-  const [backdropH, setBackdropH] = useState(200);
+  const [backdropH, setBackdropH] = useState(insets.top + 120);
 
-  // Fade and rise in every time the screen comes into focus (tabs stay mounted, so entering
-  // animations alone would play only once). Nothing remounts: scroll and inputs are kept.
+  // Fade and rise in once, when the screen opens. Not on every focus: coming back to a page
+  // (Back, swipe-back) should find it exactly as it was. Tab switches cross-fade in the tab bar.
   const appear = useSharedValue(0);
-  useFocusEffect(
-    useCallback(() => {
-      appear.set(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) })));
-    }, [appear]),
-  );
+  useEffect(() => { appear.set(withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) })); }, [appear]);
   const headerIn = useAnimatedStyle(() => ({ opacity: 0.4 + appear.get() * 0.6 }));
   const contentIn = useAnimatedStyle(() => ({ opacity: appear.get(), transform: [{ translateY: (1 - appear.get()) * 10 }] }));
 

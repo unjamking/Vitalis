@@ -368,6 +368,8 @@ export const ui: Record<string, string> = {
   '{n} members': '{n} anëtarë',
   '1 question': '1 pyetje',
   '{n} questions': '{n} pyetje',
+  '1 unit': '1 njësi',
+  '{type} blood': 'Gjak {type}',
   '1 unit available': '1 njësi në dispozicion',
   '{n} units available': '{n} njësi në dispozicion',
   '1 unit, 2 doses, urgent transplant': '1 njësi, 2 doza, transplant urgjent',

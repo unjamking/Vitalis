@@ -1,20 +1,25 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home as HomeIcon, Droplets, Stethoscope, UserCircle, GraduationCap } from 'lucide-react-native';
 import { colors, radius, shadows } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 
 export default function TabLayout() {
+  // Labels clear the home indicator (a fixed 78 put them on it). The indicator is the lower ~13pt
+  // of the 34pt inset, so 22pt keeps the bar compact without touching it.
+  const bottom = Math.max(useSafeAreaInsets().bottom - 12, 10);
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: 'fade',
         sceneStyle: { backgroundColor: colors.background },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
-          height: 78,
+          height: 68 + bottom,
           paddingTop: 8,
-          paddingBottom: 10,
+          paddingBottom: bottom,
           borderTopWidth: 1,
           borderTopColor: colors.border,
           backgroundColor: 'rgba(255,255,255,0.98)',

@@ -15,7 +15,7 @@ const EASE = Easing.out(Easing.cubic);
 const PRESS_IN = { duration: 110, easing: EASE };
 const PRESS_OUT = { duration: 180, easing: EASE };
 const MOVE = { duration: 240, easing: EASE };
-// A light tick on touch, so presses feel confirmed without looking. Web and old phones just skip it.
+// A light tick on a tap, so presses feel confirmed without looking. Web and old phones just skip it.
 export const tick = () => { Haptics.selectionAsync().catch(() => {}); };
 
 /** A Pressable that dips slightly while held and springs back: the app's one touch feel. */
@@ -25,7 +25,9 @@ export function Press({ style, children, scaleTo = 0.97, ...props }: PressablePr
   return (
     <AnimatedPressable
       {...props}
-      onPressIn={(e) => { tick(); scale.set(withTiming(scaleTo, PRESS_IN)); props.onPressIn?.(e); }}
+      unstable_pressDelay={70}
+      onPress={(e) => { tick(); props.onPress?.(e); }}
+      onPressIn={(e) => { scale.set(withTiming(scaleTo, PRESS_IN)); props.onPressIn?.(e); }}
       onPressOut={(e) => { scale.set(withTiming(1, PRESS_OUT)); props.onPressOut?.(e); }}
       style={[style, anim]}
     >
