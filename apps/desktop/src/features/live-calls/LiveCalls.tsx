@@ -14,15 +14,16 @@ import { socket } from '../../realtime/socket';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Skeleton } from '../../components/ui/skeleton';
+import { SearchPill } from '../../components/ui/input';
 import { KPI } from '../../components/widgets/KPI';
+import { PageHeader } from '../../components/layout/CommandShell';
 import { pushToast } from '../../components/toast/toast';
-import { timeAgo, shortId, formatEta } from '../../lib/format';
+import { TYPE_LABEL, timeAgo, shortId, formatEta } from '../../lib/format';
 import { cn } from '../../lib/utils';
 import { HANDOVER_STATUS, type Handover as HospitalHandover } from '../hospital/Incoming';
 import { Chip } from '../../components/ui/list';
 import { formatCoords } from '../../lib/geo';
 import type { MapAed, MapResponder } from '../../components/map/MapView';
-import { TYPE_LABEL } from '../../components/map/MapView';
 import { roleLabel } from '../../lib/roles';
 
 const MapView = lazy(() => import('../../components/map/MapView'));
@@ -112,36 +113,10 @@ const TYPE_ICON: Record<string, [Icon, TileTone]> = {
 const typeTile = (type: string) => TYPE_ICON[type] ?? TYPE_ICON.other;
 
 export const StatusPill = ({ status }: { status: string }) => (
-  <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset', STATUS_TONE[status] ?? STATUS_TONE.resolved)}>
+  <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', STATUS_TONE[status] ?? STATUS_TONE.resolved)}>
     {STATUS_LABEL[status] ?? status}
   </span>
 );
-
-/** The dashboard's big clock: Tirana time, with UTC and the link state under it. */
-const HeroClock = () => {
-  const now = new Date(useNow());
-  const [live, setLive] = useState(socket.connected);
-  useEffect(() => {
-    const up = () => setLive(true);
-    const down = () => setLive(false);
-    socket.on('connect', up);
-    socket.on('disconnect', down);
-    setLive(socket.connected);
-    return () => { socket.off('connect', up); socket.off('disconnect', down); };
-  }, []);
-  const fmt = (timeZone: string, seconds = true) => now.toLocaleTimeString('en-GB', { hourCycle: 'h23', timeZone, ...(seconds ? {} : { hour: '2-digit', minute: '2-digit' }) });
-  return (
-    <div className="shrink-0">
-      <div className="flex items-center gap-3">
-        <Digits value={fmt('Europe/Tirane')} className="text-[44px] leading-none font-extrabold tracking-[-0.03em] text-white" />
-        <span className={cn('w-3 h-3 rounded-full', live ? 'bg-[hsl(173_79%_55%)] animate-live shadow-[0_0_0_4px_hsl(173_79%_55%/0.2)]' : 'bg-[hsl(var(--warn))]')} />
-      </div>
-      <div className="mt-1.5 text-[13px] text-white/70">
-        Tirana · <Digits value={fmt('UTC', false)} /> UTC · <span className={live ? 'text-[hsl(173_79%_65%)] font-semibold' : 'text-[hsl(var(--warn))] font-semibold'}>{live ? 'Live' : 'Reconnecting'}</span>
-      </div>
-    </div>
-  );
-};
 
 /**
  * One call in the list. It keeps its own once-a-second timer (the shared useNow tick), so the
@@ -170,7 +145,7 @@ const CallRow = memo(({ e, selected, onSelect, delay }: { e: Emergency; selected
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="font-bold truncate">{TYPE_LABEL[e.type] ?? 'Emergency'}</span>
-            <span className={cn('num text-[11px] font-bold rounded-md px-1.5 py-px', e.priority === 1 ? 'bg-[hsl(var(--sos))] text-white' : e.priority === 2 ? 'bg-[hsl(var(--warn)/0.15)] text-amber-800' : 'bg-muted text-muted-foreground')}>
+            <span className={cn('num text-[11px] font-bold rounded-full px-2 py-px', e.priority === 1 ? 'bg-[hsl(var(--sos))] text-white' : e.priority === 2 ? 'bg-[hsl(var(--warn)/0.15)] text-amber-800' : 'bg-muted text-muted-foreground')}>
               Priority {e.priority}
             </span>
           </div>
@@ -282,39 +257,31 @@ export const LiveCalls = () => {
 
   return (
     <>
-      {/* The band: a big live clock beside the title, search on the right. */}
-      <header className="page-band frame-texture flex items-center gap-8 px-6 pt-6 pb-[4.75rem]">
-        <HeroClock />
-        <div className="h-14 w-px bg-white/15" />
-        <div className="min-w-0">
-          <h1 className="text-[30px] leading-[1.05] font-extrabold tracking-[-0.03em] text-white">Live calls</h1>
-          <p className="mt-1 text-[14px] text-white/75">Every SOS happening right now. Click a call to see who is on the way.</p>
-        </div>
-        <label className="relative z-10 ml-auto w-[min(340px,30vw)]">
-          <span className="sr-only">Search calls</span>
-          <MagnifyingGlass size={18} weight="bold" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/60" />
-          <input
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search calls, case numbers, responders"
-            className="w-full h-11 rounded-xl bg-white/[0.12] pl-10 pr-4 text-[14px] text-white placeholder:text-white/55 outline-none border border-white/10 focus:bg-white/[0.18] focus:border-white/30 transition-colors"
-          />
-        </label>
-      </header>
+      <PageHeader
+        title="Live calls"
+        subtitle="Every SOS happening right now. Click a call to see who is on the way."
+        actions={<SearchPill value={query} onChange={setQuery} placeholder="Search calls, case numbers, responders" label="Search calls" className="w-[min(340px,26vw)]" />}
+      />
 
       <div className="px-6 pb-6 space-y-5">
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 stagger" style={{ ['--base' as string]: '60ms' }}>
           <KPI icon={Siren} iconTone={kpis.active ? 'sos' : 'teal'} label="Active calls" value={kpis.active ?? '—'} />
           <KPI icon={Hourglass} iconTone={kpis.pending ? 'sos' : 'teal'} label="Waiting for a responder" value={kpis.pending ?? '—'} tone={kpis.pending ? 'rose' : 'teal'} />
           <KPI icon={PersonSimpleRun} iconTone="mint" label="Responders on duty" value={kpis.onDuty ?? '—'} />
-          <KPI icon={Timer} iconTone="deep" label="Median time to accept, 24 h" value={kpis.medianAcceptSeconds != null ? formatEta(kpis.medianAcceptSeconds) : '—'} />
+          {/* The number that decides survival in an arrest leads the row, with the 1-minute target beside it. */}
+          <KPI
+            accent
+            label="Median time to accept, 24 h"
+            value={kpis.medianAcceptSeconds != null ? formatEta(kpis.medianAcceptSeconds) : '—'}
+            aside={<Gauge value={kpis.acceptedUnderMinutePct ?? null} label="within 1 min" onDark width={100} />}
+          />
         </div>
 
         <div className="grid xl:grid-cols-[minmax(0,1fr)_400px] gap-5 stagger" style={{ ['--base' as string]: '60ms' }}>
           <NotchedPanel
             className="h-[min(70vh,760px)]"
             notchWidth={124}
-            notchHeight={260}
+            notchHeight={124}
             notch={<>
               <button
                 onClick={() => setFollow(f => !f)}
@@ -330,7 +297,6 @@ export const LiveCalls = () => {
                 {follow ? <LockSimple size={22} weight="fill" /> : <LockSimpleOpen size={22} weight="duotone" />}
                 {follow ? 'Following' : 'Follow'}
               </button>
-              <Gauge value={kpis.acceptedUnderMinutePct ?? null} label="accepted in 1 min" />
             </>}
           >
             <Suspense fallback={<Skeleton className="w-full h-full" />}>
@@ -345,19 +311,19 @@ export const LiveCalls = () => {
             </Suspense>
           </NotchedPanel>
 
-          <section className="flex flex-col h-[min(70vh,760px)] rounded-[22px] border border-border bg-card overflow-hidden shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)]" aria-label="Calls">
-            <div className="px-5 h-14 shrink-0 bg-muted/60 border-b border-border flex items-center justify-between">
-              <h2 className="text-[16px] font-extrabold tracking-[-0.01em]">Calls</h2>
-              <span className={cn('num text-[13px] font-semibold rounded-full px-2.5 py-0.5', active.length ? 'bg-[hsl(var(--sos))] text-white' : 'bg-[hsl(173_55%_92%)] text-primary')}>
+          <section className="flex flex-col h-[min(70vh,760px)] rounded-[28px] bg-card overflow-hidden shadow-card" aria-label="Calls">
+            <div className="px-6 pt-5 pb-3 shrink-0 flex items-center justify-between">
+              <h2 className="text-[20px] font-extrabold tracking-[-0.015em]">Calls</h2>
+              <span className={cn('num text-[13px] font-semibold rounded-full px-3 py-1', active.length ? 'bg-[hsl(var(--sos))] text-white' : 'bg-[hsl(173_55%_92%)] text-primary')}>
                 {active.length} active
               </span>
             </div>
-            <div className="shrink-0 flex flex-wrap gap-1 px-3 py-2 border-b border-border" role="tablist" aria-label="Call queues">
+            <div className="shrink-0 flex flex-wrap gap-1.5 px-5 pb-3 border-b border-border" role="tablist" aria-label="Call queues">
               {QUEUES.map(([k, label]) => {
                 const n = active.filter(e => inQueue(e, k)).length;
                 return (
                   <button key={k} role="tab" aria-selected={queue === k} onClick={() => setQueue(k)}
-                    className={cn('px-2.5 py-1 text-[13px] rounded-lg transition-colors', queue === k ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted', k === 'escalated' && n > 0 && queue !== k && 'text-[hsl(var(--sos))] font-semibold')}>
+                    className={cn('h-8 px-3 text-[13px] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', queue === k ? 'bg-primary text-primary-foreground font-semibold' : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted', k === 'escalated' && n > 0 && queue !== k && 'text-[hsl(var(--sos))] font-semibold')}>
                     {label} <span className="num opacity-70">{n}</span>
                   </button>
                 );
@@ -533,7 +499,7 @@ const IncidentPanel = ({ incident, onClose, onChanged }: { incident: Emergency; 
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ duration: 0.38, ease: EASE }}
-      className="fixed right-0 top-14 bottom-0 z-30 w-[min(460px,100vw)] bg-card border-l border-border shadow-[-24px_0_60px_-30px_hsl(176_40%_10%/0.35)] overflow-auto"
+      className="fixed right-4 top-[88px] bottom-4 z-30 w-[min(460px,calc(100vw-2rem))] rounded-[28px] bg-card shadow-[0_24px_60px_-20px_hsl(176_40%_10%/0.45)] overflow-auto"
     >
       {/* Case header: the type, its case number and where it stands. */}
       <div className="sticky top-0 z-10 bg-card border-b border-border px-6 pt-5 pb-4">
@@ -649,19 +615,19 @@ const IncidentPanel = ({ incident, onClose, onChanged }: { incident: Emergency; 
               <div className="flex items-center gap-3">
                 <Warning size={20} weight="fill" className="shrink-0 text-[hsl(var(--sos))]" />
                 <p className="flex-1 text-[14px] font-semibold">Nobody accepted this SOS. Acknowledge it, then call the caller or 127.</p>
-                <Button size="sm" className="rounded-lg" disabled={busy} onClick={() => act('escalation/ack', undefined, 'Escalation acknowledged')}>Acknowledge</Button>
+                <Button size="sm" disabled={busy} onClick={() => act('escalation/ack', undefined, 'Escalation acknowledged')}>Acknowledge</Button>
               </div>
             ) : (
               <h3 className="text-[13px] font-medium text-muted-foreground">What you did by phone</h3>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
               {MANUAL_ACTIONS.map(([kind, label]) => (
-                <Button key={kind} size="sm" variant="outline" className="rounded-lg" disabled={busy} onClick={() => act('actions', { kind }, 'Recorded on the call')}>{label}</Button>
+                <Button key={kind} size="sm" variant="outline" disabled={busy} onClick={() => act('actions', { kind }, 'Recorded on the call')}>{label}</Button>
               ))}
             </div>
             <form className="mt-2 flex gap-2" onSubmit={async ev => { ev.preventDefault(); if (note.trim() && await act('actions', { kind: 'note', note: note.trim() }, 'Note added')) setNote(''); }}>
               <input value={note} onChange={ev => setNote(ev.target.value)} maxLength={500} placeholder="Add a note to the call" aria-label="Note" className="flex-1 h-9 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-ring/20" />
-              <Button type="submit" size="sm" variant="outline" className="rounded-lg h-9" disabled={busy || !note.trim()}>Add</Button>
+              <Button type="submit" size="sm" variant="outline" className="h-9" disabled={busy || !note.trim()}>Add</Button>
             </form>
             <p className="mt-2 text-[12px] text-muted-foreground">Recorded on the call’s timeline. Vitalis does not place these calls for you.</p>
           </section>
@@ -669,8 +635,8 @@ const IncidentPanel = ({ incident, onClose, onChanged }: { incident: Emergency; 
 
         {isActive && (
           <div className="flex gap-2 pt-4 border-t border-border">
-            <Button className="flex-1 h-10 rounded-xl" disabled={busy} onClick={() => setStatus('resolved')}>Complete call</Button>
-            <Button className="flex-1 h-10 rounded-xl" variant="outline" disabled={busy} onClick={() => setStatus('cancelled')}>Cancel call</Button>
+            <Button className="flex-1 h-10" disabled={busy} onClick={() => setStatus('resolved')}>Complete call</Button>
+            <Button className="flex-1 h-10" variant="outline" disabled={busy} onClick={() => setStatus('cancelled')}>Cancel call</Button>
           </div>
         )}
       </motion.div>
@@ -762,11 +728,11 @@ const HospitalHandoverSection = ({ incident, reportCount }: { incident: Emergenc
           {open.acknowledgedAt && <div>Acknowledged {hhmm(open.acknowledgedAt)}{open.acknowledgedBy ? ` by ${open.acknowledgedBy}` : ''}</div>}
           {open.arrivedAt && <div>Patient checked in {hhmm(open.arrivedAt)}{open.intake && open.intake !== 'arrived' ? ` · ${open.intake.replace('_', ' ')}` : ''}</div>}
           {open.status !== 'arrived' && (
-            <Button size="sm" variant="ghost" className="rounded-lg -ml-2 text-muted-foreground" disabled={busy} onClick={() => withdraw(open.id)}>Withdraw</Button>
+            <Button size="sm" variant="ghost" className="-ml-2 text-muted-foreground" disabled={busy} onClick={() => withdraw(open.id)}>Withdraw</Button>
           )}
         </div>
       ) : SENDABLE.includes(incident.status) && !picking ? (
-        <Button size="sm" variant="outline" className="mt-2 rounded-lg" onClick={() => setPicking(true)}>Send to a hospital</Button>
+        <Button size="sm" variant="outline" className="mt-2" onClick={() => setPicking(true)}>Send to a hospital</Button>
       ) : null}
 
       {picking && !open && (
@@ -789,8 +755,8 @@ const HospitalHandoverSection = ({ incident, reportCount }: { incident: Emergenc
           <div className="px-4 py-3 border-t border-border bg-muted/30 text-[13px] text-muted-foreground space-y-2">
             <p>The hospital receives the patient details shown above (without contact numbers), the responders, {reportCount === 1 ? 'one responder report' : `${reportCount} responder reports`} and the timeline, as they are now.</p>
             <div className="flex gap-2">
-              <Button size="sm" className="rounded-lg" disabled={!choice || busy} onClick={send}>Send handover</Button>
-              <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => setPicking(false)}>Cancel</Button>
+              <Button size="sm" disabled={!choice || busy} onClick={send}>Send handover</Button>
+              <Button size="sm" variant="ghost" onClick={() => setPicking(false)}>Cancel</Button>
             </div>
           </div>
         </div>

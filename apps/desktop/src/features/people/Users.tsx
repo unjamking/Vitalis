@@ -1,4 +1,4 @@
-import { FirstAidKit, Headset, Hospital, MagnifyingGlass, ShieldCheck, Stethoscope, User, UserPlus, UsersThree, type Icon } from '@phosphor-icons/react';
+import { FirstAidKit, Headset, Hospital, ShieldCheck, Stethoscope, User, UserPlus, UsersThree, type Icon } from '@phosphor-icons/react';
 import { KPI } from '../../components/widgets/KPI';
 import { cn } from '../../lib/utils';
 import type { TileTone } from '../../components/ui/tile';
@@ -8,11 +8,10 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { PageHeader } from '../../components/layout/CommandShell';
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import { Input, SearchPill } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { pushToast } from '../../components/toast/toast';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store';
+import { useSession } from '../../store';
 import { RESPONDER_ROLES, STAFF_ROLES, roleLabel } from '../../lib/roles';
 
 interface AdminUser {
@@ -42,7 +41,7 @@ const STAFF_KINDS: [string, string][] = [['eso', 'Operator'], ['admin', 'Adminis
 const SELECT = 'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
 
 export const Users = () => {
-  const me = useSelector((s: RootState) => s.auth.user);
+  const me = useSession().user;
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
@@ -107,7 +106,7 @@ export const Users = () => {
 
   return (
     <>
-      <PageHeader icon={UsersThree} title="Users" subtitle="Everyone on Vitalis: staff, responders and the public. Click a person to see their record." actions={<Button onClick={() => setShowNew(v => !v)} className="rounded-xl bg-white text-primary hover:bg-white/90 h-10 px-4 font-semibold"><UserPlus size={18} weight="bold" /> New staff account</Button>} />
+      <PageHeader icon={UsersThree} title="Users" subtitle="Everyone on Vitalis: staff, responders and the public. Click a person to see their record." actions={<Button onClick={() => setShowNew(v => !v)} className="h-12 px-5 font-semibold shadow-card"><UserPlus size={18} weight="bold" /> New staff account</Button>} />
       <div className="p-6 space-y-5">
         <div className="grid grid-cols-3 gap-4 stagger">
           <KPI icon={Headset} iconTone="deep" label="Staff (operators, administrators, hospitals)" value={counts.staff} />
@@ -154,7 +153,7 @@ export const Users = () => {
                 <Input id="pw" type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} required />
               </div>
               <div className="col-span-2">
-                <Button type="submit" loading={creating} className="rounded-lg">Create account</Button>
+                <Button type="submit" loading={creating}>Create account</Button>
               </div>
             </form>
           </div>
@@ -162,19 +161,15 @@ export const Users = () => {
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-sm" role="tablist">
+          <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card" role="tablist">
             {GROUPS.map(([g, label]) => (
               <button key={g} role="tab" aria-selected={group === g} onClick={() => setGroup(g)}
-                className={cn('px-3.5 py-1.5 text-sm rounded-lg transition-colors', group === g ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}>
+                className={cn('h-9 px-4 text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', group === g ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>
                 {label} <span className="num opacity-70">{counts[g]}</span>
               </button>
             ))}
           </div>
-          <label className="relative ml-auto w-[min(320px,100%)]">
-            <span className="sr-only">Search users</span>
-            <MagnifyingGlass size={17} weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by name or email" className="w-full h-10 rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-ring/20 transition" />
-          </label>
+          <SearchPill value={query} onChange={setQuery} placeholder="Search by name or email" label="Search users" className="ml-auto w-[min(340px,100%)]" />
         </div>
         <Panel>
           {loading && <p className="px-5 py-6 text-sm text-muted-foreground">Loading…</p>}
@@ -191,8 +186,8 @@ export const Users = () => {
                 right={<>
                   {u.suspendedAt && <Chip tone="sos">Suspended</Chip>}
                   <Chip tone={STAFF_ROLES.includes(u.role) ? 'teal' : 'muted'}>{roleLabel(u.role)}</Chip>
-                  <Link to={`/command/admin/users/${u._id}`}><Button variant="outline" size="sm" className="rounded-lg">View</Button></Link>
-                  {u._id !== me?.id ? <Button variant="ghost" size="sm" className="rounded-lg text-muted-foreground hover:text-destructive" onClick={() => remove(u._id)}>Remove</Button> : null}
+                  <Link to={`/command/admin/users/${u._id}`}><Button variant="outline" size="sm">View</Button></Link>
+                  {u._id !== me?.id ? <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => remove(u._id)}>Remove</Button> : null}
                 </>}
               />
             );

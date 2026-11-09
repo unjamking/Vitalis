@@ -27,10 +27,10 @@ export const Audit = () => {
     <>
       <PageHeader icon={ClipboardText} title="Audit" subtitle="Administrative actions and medical record access. Nobody can edit or delete these entries." />
       <div className="p-6 space-y-4">
-        <div className="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-sm w-fit" role="tablist">
+        <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card w-fit" role="tablist">
           {([['actions', 'Admin actions'], ['access', 'Record access']] as [Kind, string][]).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-              className={cn('px-3.5 py-1.5 text-sm rounded-lg transition-colors', kind === k ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}>{label}</button>
+              className={cn('h-9 px-4 text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', kind === k ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>{label}</button>
           ))}
         </div>
         <Panel>

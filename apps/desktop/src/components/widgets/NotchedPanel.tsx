@@ -5,7 +5,7 @@ import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
  * the content instead of floating over it. The shape is one SVG path used twice: as the
  * content's clip-path and as its outline.
  */
-export const NotchedPanel = ({ notchWidth, notchHeight, radius = 22, notch, children, className = '' }: {
+export const NotchedPanel = ({ notchWidth, notchHeight, radius = 28, notch, children, className = '' }: {
   notchWidth: number;
   notchHeight: number;
   radius?: number;
@@ -39,13 +39,14 @@ export const NotchedPanel = ({ notchWidth, notchHeight, radius = 22, notch, chil
       ].join(' ')
     : '';
 
+  // isolate: the outline's and notch's z-indexes stay inside this panel, under the rail's tooltips and the call sheet.
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`relative isolate ${className}`}>
       {/* The shadow is a static shape drawn underneath, not a filter over the live map
           (a filter there would repaint on every map frame). */}
       {d && (
         <svg className="pointer-events-none absolute inset-0 w-full h-full overflow-visible" aria-hidden>
-          <path d={d} fill="hsl(var(--card))" style={{ filter: 'drop-shadow(0 10px 24px hsl(176 30% 10% / 0.10))' }} />
+          <path d={d} fill="hsl(var(--card))" style={{ filter: 'drop-shadow(0 14px 24px hsl(176 30% 10% / 0.12))' }} />
         </svg>
       )}
       <div className="absolute inset-0 bg-card [will-change:transform]" style={d ? { clipPath: `path('${d}')` } : { borderRadius: r }}>
@@ -53,7 +54,7 @@ export const NotchedPanel = ({ notchWidth, notchHeight, radius = 22, notch, chil
       </div>
       {d && (
         <svg className="pointer-events-none absolute inset-0 w-full h-full z-[450]" aria-hidden>
-          <path d={d} fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" />
+          <path d={d} fill="none" stroke="hsl(var(--border) / 0.6)" strokeWidth="1" />
         </svg>
       )}
       <div className="absolute top-0 right-0 flex flex-col items-center justify-center gap-4 z-[460]" style={{ width: notchWidth, height: notchHeight }}>

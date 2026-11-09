@@ -14,7 +14,7 @@ function Card({ className, tone: _tone, glow: _glow, ...props }: CardProps) {
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-[0_1px_2px_hsl(176_30%_10%/0.04)]",
+        "bg-card text-card-foreground flex flex-col gap-6 rounded-[28px] py-6 shadow-card",
         className
       )}
       {...props}

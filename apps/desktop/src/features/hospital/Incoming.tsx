@@ -153,10 +153,10 @@ export const Incoming = () => {
           <KPI icon={Bed} iconTone="mint" label="Arrived today" value={items.filter(h => h.status === 'arrived' && isToday(h.arrivedAt)).length} />
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-sm w-fit" role="tablist">
+        <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card w-fit" role="tablist">
           {FILTERS.map(([f, label]) => (
             <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-              className={cn('px-3.5 py-1.5 text-sm rounded-lg transition-colors', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('h-9 px-4 text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>
               {label} <span className="num opacity-70">{f === 'open' ? open.length : f === 'arrived' ? items.filter(h => h.status === 'arrived').length : items.length}</span>
             </button>
           ))}
@@ -169,7 +169,7 @@ export const Incoming = () => {
 
         <div className="grid gap-4 xl:grid-cols-2 stagger">
           {shown.map(h => (
-            <section key={h.id} className={cn('rounded-2xl border bg-card overflow-hidden', h.status === 'sent' ? 'border-[hsl(var(--sos)/0.45)]' : 'border-border')}>
+            <section key={h.id} className={cn('rounded-[28px] bg-card overflow-hidden shadow-card', h.status === 'sent' && 'border-2 border-[hsl(var(--sos)/0.55)]')}>
               <header className="flex items-center gap-3 px-5 py-4 border-b border-border">
                 <Tile icon={h.summary.type === 'cardiac' ? Heartbeat : FirstAid} tone={h.summary.type === 'cardiac' ? 'sos' : 'teal'} />
                 <div className="min-w-0 flex-1">
@@ -183,7 +183,7 @@ export const Incoming = () => {
                   <div className="flex items-start gap-3 rounded-xl border border-[hsl(var(--warn)/0.5)] bg-[hsl(var(--warn)/0.08)] px-4 py-3 text-[14px]">
                     <Warning size={18} weight="fill" className="mt-0.5 shrink-0 text-[hsl(var(--warn))]" />
                     <div className="flex-1">Same person as case #{refOf(h.possibleDuplicates![0])}, sent within a day. If it is one patient, keep the other record.</div>
-                    <Button size="sm" variant="outline" className="rounded-lg" disabled={busy === h.id}
+                    <Button size="sm" variant="outline" disabled={busy === h.id}
                       onClick={() => act(h.id, () => api.post(`/hospital/handovers/${h.id}/duplicate`, { of: h.possibleDuplicates![0] }), 'Closed as a duplicate')}>
                       <ArrowsMerge size={16} /> Keep the other
                     </Button>
@@ -197,7 +197,7 @@ export const Incoming = () => {
               {(h.status === 'sent' || h.status === 'acknowledged' || h.status === 'arrived') && (
                 <footer className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-border bg-muted/30">
                   {h.status === 'sent' && (
-                    <Button size="sm" className="rounded-lg" disabled={busy === h.id} onClick={() => act(h.id, () => api.post(`/hospital/handovers/${h.id}/acknowledge`), 'Acknowledged')}>
+                    <Button size="sm" disabled={busy === h.id} onClick={() => act(h.id, () => api.post(`/hospital/handovers/${h.id}/acknowledge`), 'Acknowledged')}>
                       <CheckCircle size={16} weight="bold" /> Acknowledge
                     </Button>
                   )}
@@ -205,7 +205,7 @@ export const Incoming = () => {
                     <form className="flex items-center gap-2" onSubmit={ev => { ev.preventDefault(); void act(h.id, () => api.post(`/hospital/handovers/${h.id}/arrive`, refs[h.id]?.trim() ? { hospitalRef: refs[h.id].trim() } : {}), 'Patient checked in'); }}>
                       <input value={refs[h.id] ?? ''} onChange={ev => setRefs(r => ({ ...r, [h.id]: ev.target.value }))} maxLength={60} placeholder="Hospital record no. (optional)" aria-label="Hospital record number"
                         className="h-8 w-56 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-ring/20" />
-                      <Button type="submit" size="sm" variant="outline" className="rounded-lg" disabled={busy === h.id}>Check in</Button>
+                      <Button type="submit" size="sm" variant="outline" disabled={busy === h.id}>Check in</Button>
                     </form>
                   )}
                   {h.status === 'arrived' && (

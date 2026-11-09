@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { useSelector } from 'react-redux';
 import { type Icon } from '@phosphor-icons/react';
-import type { RootState } from '../../store';
+import { useSession } from '../../store';
 import { cn } from '../../lib/utils';
 import { Logo } from '../ui/logo';
 
@@ -17,7 +16,7 @@ export const stamp = (d: Date) =>
 
 /** The cover card: brand, title, period and who exported it. Then the sections, then the footer. */
 export const Report = ({ title, period, meta = [], children }: { title: string; period: string; meta?: [string, ReactNode][]; children: ReactNode }) => {
-  const user = useSelector((s: RootState) => s.auth.user);
+  const user = useSession().user;
   const all: [string, ReactNode][] = [...meta, ['Exported', stamp(new Date())], ['Exported by', user?.name ?? 'Operator']];
   return (
     <article className="report hidden print:block">

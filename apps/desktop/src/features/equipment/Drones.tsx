@@ -10,10 +10,9 @@ import { KPI } from '../../components/widgets/KPI';
 import { Chip, Panel, Row } from '../../components/ui/list';
 import { PageHeader } from '../../components/layout/CommandShell';
 import { pushToast } from '../../components/toast/toast';
-import { timeAgo } from '../../lib/format';
+import { TYPE_LABEL, timeAgo } from '../../lib/format';
 import { cn } from '../../lib/utils';
 import { COMPASS, bearingDeg, compassPoint, distanceM, formatCoords, parseCoords } from '../../lib/geo';
-import { TYPE_LABEL } from '../../components/map/MapView';
 import { CaptureBar, MediaPanel, RecordingBadge, useDroneMedia, type Media } from './DroneMedia';
 
 interface Telemetry {
@@ -148,7 +147,7 @@ export const Drones = () => {
         </div>
 
         {fleet === null ? (
-          <Skeleton className="h-[520px] rounded-2xl" />
+          <Skeleton className="h-[520px] rounded-[28px]" />
         ) : !selected ? (
           <SetupGuide />
         ) : (
@@ -206,8 +205,8 @@ const FleetStrip = ({ fleet, selected, onSelect }: { fleet: FleetEntry[]; select
           aria-selected={active}
           onClick={() => onSelect(d.droneId)}
           className={cn(
-            'flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition-colors',
-            active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted/60',
+            'flex items-center gap-3 rounded-full pl-4 pr-5 py-2.5 text-left shadow-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            active ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-muted/60',
           )}
         >
           <span className={cn('w-2 h-2 rounded-full shrink-0', s.dot)} aria-hidden />
@@ -433,9 +432,9 @@ const DispatchCard = ({ drone, routes, emergencies, initialCall, mission, lowBat
     <Card className="p-5 gap-3">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-bold">Send the drone</h3>
-        <div role="tablist" aria-label="How to send it" className="flex rounded-lg bg-muted p-0.5 text-[13px]">
+        <div role="tablist" aria-label="How to send it" className="flex rounded-full bg-muted p-1 text-[13px]">
           {([['point', 'To a location'], ['route', 'Practice route']] as const).map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn('rounded-md px-2.5 py-1 transition-colors', tab === k ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{label}</button>
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn('rounded-full px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', tab === k ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{label}</button>
           ))}
         </div>
       </div>

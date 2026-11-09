@@ -11,6 +11,7 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
+        canvas: 'hsl(var(--canvas))',
         foreground: 'hsl(var(--foreground))',
         primary: {
           DEFAULT: 'hsl(var(--primary))',
@@ -62,6 +63,11 @@ export default {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+      },
+      // Cards float on the canvas: a hairline contact shadow plus a soft, low spread.
+      boxShadow: {
+        card: '0 1px 2px hsl(176 30% 10% / 0.04), 0 14px 32px -18px hsl(176 30% 10% / 0.22)',
+        lift: '0 1px 2px hsl(176 30% 10% / 0.06), 0 18px 40px -16px hsl(176 30% 10% / 0.30)',
       },
       fontFamily: {
         sans: ['Schibsted Grotesk Variable', 'system-ui', 'sans-serif'],

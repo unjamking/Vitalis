@@ -1,5 +1,4 @@
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
 import {
   Ambulance, CalendarDots, Sliders, Siren, ChartBar, Drone, FilePdf, Hospital, SealCheck, SignOut, UsersThree, type Icon,
 } from '@phosphor-icons/react';
@@ -7,10 +6,10 @@ import { Defibrillator } from '../ui/aed-icon';
 import { Tile } from '../ui/tile';
 import { Digits } from '../ui/digits';
 import { useNow } from '../../lib/useNow';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BASE } from '../../lib/motion';
-import { RootState, logout } from '../../store';
+import { useSession, logout } from '../../store';
 import { socket } from '../../realtime/socket';
 import { api } from '../../api/client';
 import { cn } from '../../lib/utils';
@@ -18,6 +17,7 @@ import { exportPdf } from '../../lib/exportPdf';
 import { pushToast } from '../toast/toast';
 import { Logo } from '../ui/logo';
 import { CONSOLE_HOME, roleLabel } from '../../lib/roles';
+import { greeting } from '../../lib/format';
 
 /**
  * Sections named for what each role does; a section with several pages shows them as tabs.
@@ -53,7 +53,7 @@ const sectionOf = (path: string, role?: string) =>
 
 const time = (d: Date, timeZone?: string) => d.toLocaleTimeString('en-GB', { hourCycle: 'h23', timeZone });
 
-/** Socket link state, for the status light in the top bar. */
+/** Socket link state, for the status chip in every page header. */
 const useLive = () => {
   const [live, setLive] = useState(socket.connected);
   useEffect(() => {
@@ -68,23 +68,22 @@ const useLive = () => {
   return live;
 };
 
-const Clock = () => {
-  const now = new Date(useNow());
-  return (
-    <div className="hidden lg:flex items-baseline gap-2 text-sm">
-      <Digits value={time(now, 'Europe/Tirane')} className="text-[15px] font-medium text-white" />
-      <span className="text-sidebar-foreground/60">Tirana</span>
-      <span className="text-sidebar-foreground/60 ml-2"><Digits value={time(now, 'UTC').slice(0, 5)} /> UTC</span>
-    </div>
-  );
-};
+/** The rail's label for an icon: shown beside it on hover and on keyboard focus. */
+const Tip = ({ children }: { children: ReactNode }) => (
+  <span
+    role="tooltip"
+    className="pointer-events-none absolute left-full top-1/2 ml-3 -translate-y-1/2 -translate-x-1 whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 text-[13px] font-medium text-white opacity-0 shadow-lift transition duration-150 motion-reduce:transition-none motion-reduce:translate-x-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+  >
+    {children}
+  </span>
+);
+
+const railButton = 'group relative grid place-items-center w-12 h-12 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
 
 export const CommandShell = () => {
-  const user = useSelector((s: RootState) => s.auth.user);
-  const dispatch = useDispatch();
+  const user = useSession().user;
   const nav = useNavigate();
   const location = useLocation();
-  const live = useLive();
   const sections = sectionsFor(user?.role);
   const current = sectionOf(location.pathname, user?.role);
 
@@ -101,7 +100,7 @@ export const CommandShell = () => {
   }, []);
 
   // The server forgets the refresh token first, so a copied one stops working too.
-  const signOut = async () => { await api.post('/auth/logout').catch(() => {}); dispatch(logout()); nav('/login'); };
+  const signOut = async () => { await api.post('/auth/logout').catch(() => {}); logout(); nav('/login'); };
 
   // A page outside this role's sections (an old link, the index for a non-operator): go home.
   const home = CONSOLE_HOME[user?.role ?? ''];
@@ -109,52 +108,14 @@ export const CommandShell = () => {
   if (!current) return <Navigate to={home} replace />;
 
   return (
-    // The green frame (sidebar + top bar) with the work sheet laid on it.
-    <div className="h-screen grid grid-rows-[56px_1fr] grid-cols-[232px_1fr] frame-texture text-sidebar-foreground print:block print:h-auto">
-      <div className="flex items-center gap-2.5 px-5 print:hidden">
-        <Logo size={36} className="shadow-[0_6px_16px_-6px_hsl(173_79%_20%/0.8)] rounded-[9px]" />
-        <div className="leading-none">
-          <div className="text-[18px] font-extrabold tracking-[-0.02em] text-white">Vitalis</div>
-          <div className="text-[12px] text-sidebar-foreground/65 mt-0.5">Command</div>
-        </div>
-      </div>
+    // The canvas, with the navigation rail floating at the left and the page beside it.
+    <div className="h-screen grid grid-cols-[104px_minmax(0,1fr)] bg-canvas print:block print:h-auto print:bg-white">
+      <aside className="relative z-20 flex flex-col items-center min-h-0 pl-5 pr-3 pt-7 pb-5 print:hidden">
+        <Link to={home} aria-label="Vitalis Command, home" className="rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas">
+          <Logo size={44} className="rounded-[12px] shadow-[0_8px_18px_-8px_hsl(175_77%_15%/0.6)]" />
+        </Link>
 
-      <header className="flex items-center gap-6 pr-5 print:hidden">
-        {/* The dashboard has its own large clock and link light; other pages get the small ones. */}
-        {location.pathname !== '/command' && <>
-        <div
-          className={cn(
-            'flex items-center gap-2 rounded-full pl-2.5 pr-3 h-7 text-[13px] font-medium',
-            live ? 'bg-white/10 text-white' : 'bg-[hsl(var(--warn))] text-white',
-          )}
-          aria-live="polite"
-        >
-          <span className={cn('w-2 h-2 rounded-full', live ? 'bg-[hsl(173_79%_55%)] animate-live' : 'bg-white')} />
-          {live ? 'Live' : 'Reconnecting'}
-        </div>
-        <Clock />
-        </>}
-        <div className="ml-auto flex items-center gap-3">
-          <div className="text-right leading-tight">
-            <div className="text-sm font-medium text-white">{user?.name ?? 'Operator'}</div>
-            <div className="text-[12px] text-sidebar-foreground/65">{roleLabel(user?.role ?? '')}</div>
-          </div>
-          <div className="w-8 h-8 rounded-full bg-white/10 grid place-items-center text-sm font-semibold text-white">
-            {(user?.name ?? '?').slice(0, 1).toUpperCase()}
-          </div>
-          <button
-            onClick={signOut}
-            className="w-8 h-8 grid place-items-center rounded-lg text-sidebar-foreground/70 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <SignOut size={18} weight="bold" />
-          </button>
-        </div>
-      </header>
-
-      <aside className="flex flex-col min-h-0 pt-4 print:hidden">
-        <nav className="flex flex-col gap-1 px-3">
+        <nav aria-label="Sections" className="mt-8 flex-1 min-h-0 w-[72px] flex flex-col items-center gap-2 rounded-[36px] bg-card py-3 shadow-card">
           {sections.map(section => {
             const { to, label, icon: I } = section;
             const isActive = section === current;
@@ -162,72 +123,107 @@ export const CommandShell = () => {
               <Link
                 key={to}
                 to={to}
+                aria-label={label}
                 aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'relative flex items-center gap-3 pl-2 pr-3 h-11 rounded-xl text-[14px] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
-                  isActive
-                    ? 'text-primary font-semibold'
-                    : 'text-sidebar-foreground/85 hover:text-white hover:bg-white/[0.08]',
-                )}
+                className={cn(railButton, isActive ? 'text-primary-foreground' : 'text-foreground/70 hover:text-foreground hover:bg-muted')}
               >
-                {/* One white pill that slides to whichever section is open. */}
+                {/* One deep-green disc that slides to whichever section is open. */}
                 {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    transition={BASE}
-                    className="absolute inset-0 rounded-xl bg-white shadow-[0_8px_20px_-10px_hsl(175_80%_5%/0.6)]"
-                  />
+                  <motion.span layoutId="rail-active" transition={BASE} className="absolute inset-0 rounded-full bg-primary shadow-[0_10px_20px_-10px_hsl(175_77%_15%/0.8)]" />
                 )}
-                <span className={cn('relative w-8 h-8 grid place-items-center rounded-[10px] transition-colors duration-300', isActive ? 'bg-[hsl(173_55%_92%)] text-primary' : 'text-sidebar-foreground/85')}>
-                  <I size={19} weight={isActive ? 'duotone' : 'regular'} />
-                </span>
-                <span className="relative truncate">{label}</span>
+                <I size={22} weight={isActive ? 'fill' : 'regular'} className="relative" />
+                <Tip>{label}</Tip>
               </Link>
             );
           })}
+
+          <div className="mt-auto flex flex-col items-center gap-2">
+            <button onClick={signOut} aria-label="Sign out" className={cn(railButton, 'text-foreground/70 hover:text-foreground hover:bg-muted')}>
+              <SignOut size={22} />
+              <Tip>Sign out</Tip>
+            </button>
+            <div role="img" aria-label={`Signed in as ${user?.name ?? 'Operator'}, ${roleLabel(user?.role ?? '')}`} className={cn(railButton, 'bg-[hsl(173_55%_92%)] text-primary text-[16px] font-bold')}>
+              <span aria-hidden>{(user?.name ?? '?').slice(0, 1).toUpperCase()}</span>
+              <Tip>{user?.name ?? 'Operator'} · {roleLabel(user?.role ?? '')}</Tip>
+            </div>
+          </div>
         </nav>
-        <div className="mt-auto px-5 py-5 text-[12px] leading-relaxed text-sidebar-foreground/55">
-          Dispatch network · Tirana
-          <div>41.3275° N, 19.8187° E</div>
-        </div>
       </aside>
 
-      <main className="min-w-0 min-h-0 overflow-auto bg-background print:overflow-visible print:bg-white">
+      <main className="min-w-0 min-h-0 overflow-auto print:overflow-visible">
         {/* Each page builds itself in (index.css: entrance choreography); keyed so it replays per visit. */}
         <div key={location.pathname} className="text-foreground">
-          <Outlet />
+          <Suspense fallback={null}><Outlet /></Suspense>
         </div>
       </main>
     </div>
   );
 };
 
+/** Link state as a chip: teal and calm while live, amber the moment the link drops. */
+const LiveChip = () => {
+  const live = useLive();
+  return (
+    <div
+      aria-live="polite"
+      className={cn(
+        'flex items-center gap-2 h-12 rounded-full px-4 text-[14px] font-semibold shadow-card transition-colors',
+        live ? 'bg-card text-foreground' : 'bg-[hsl(var(--warn))] text-white',
+      )}
+    >
+      <span className={cn('w-2.5 h-2.5 rounded-full', live ? 'bg-[hsl(var(--teal))] animate-live shadow-[0_0_0_4px_hsl(var(--teal)/0.18)]' : 'bg-white')} />
+      {live ? 'Live' : 'Reconnecting'}
+    </div>
+  );
+};
+
+/** Tirana time (dispatch runs on it) with UTC beside it for anyone talking to other networks. */
+const ClockChip = () => {
+  const now = new Date(useNow());
+  return (
+    <div className="hidden lg:flex items-center h-12 rounded-full bg-card px-5 shadow-card">
+      <span className="flex items-baseline gap-2 text-[13px] text-muted-foreground">
+        <Digits value={time(now, 'Europe/Tirane')} className="text-[17px] font-bold tracking-[-0.01em] text-foreground" />
+        Tirana
+        <span className="ml-1.5"><Digits value={time(now, 'UTC').slice(0, 5)} /> UTC</span>
+      </span>
+    </div>
+  );
+};
+
 /**
- * Page header on the green band, like the phone app: an icon tile, a heavy white title and one
- * line on what the page is for. The first block after it overlaps the band's lower edge.
+ * Page header on the canvas. A role's home page greets the person and names the page in the line
+ * under it; every other page leads with its title. Link state and the clock sit on the right of
+ * every page, after the page's own actions.
  */
 export const PageHeader = ({ title, subtitle, actions, icon, noPrint }: { title: string; subtitle?: string; actions?: ReactNode; icon?: Icon; noPrint?: boolean }) => {
   const { pathname } = useLocation();
-  const role = useSelector((s: RootState) => s.auth.user?.role);
-  const tabs = sectionOf(pathname, role)?.tabs;
+  const user = useSession().user;
+  const tabs = sectionOf(pathname, user?.role)?.tabs;
+  const isHome = CONSOLE_HOME[user?.role ?? ''] === pathname;
   return (
-    <header className={cn('page-band frame-texture flex items-start justify-between gap-4 px-6 pt-7 pb-[4.75rem]', noPrint && 'print:hidden')}>
-      <div className="min-w-0">
+    <header className={cn('page-band flex flex-wrap items-start justify-between gap-x-6 gap-y-4 px-6 pt-7 pb-6', noPrint && 'print:hidden')}>
+      {/* The title side takes what the chips leave and wraps its line under the title, so the chips stay on the first row. */}
+      <div className="min-w-0 flex-1 basis-[320px]">
         <div className="flex items-center gap-4 min-w-0">
-          {icon && <Tile icon={icon} tone="band" size="lg" />}
+          {icon && !isHome && <Tile icon={icon} tone="teal" size="lg" round className="bg-card shadow-card" />}
           <div className="min-w-0">
-            <h1 className="text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] text-white">{title}</h1>
-            {subtitle && <p className="mt-1 text-[14px] text-white/75">{subtitle}</p>}
+            <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-[-0.025em] text-foreground">{isHome ? greeting(user?.name) : title}</h1>
+            {(subtitle || isHome) && (
+              <p className="mt-1.5 text-[15px] text-muted-foreground text-pretty">
+                {isHome ? <><span className="font-semibold text-foreground">{title}</span>{subtitle ? ` · ${subtitle}` : ''}</> : subtitle}
+              </p>
+            )}
           </div>
         </div>
         {tabs && (
-          <nav className="print:hidden relative z-10 mt-5 inline-flex gap-1 rounded-xl bg-white/[0.1] p-1" aria-label="Pages in this section">
+          <nav className="print:hidden mt-5 inline-flex gap-1 rounded-full bg-card p-1 shadow-card" aria-label="Pages in this section">
             {tabs.map(t => {
               const on = pathname.startsWith(t.to);
               return (
                 <Link key={t.to} to={t.to} aria-current={on ? 'page' : undefined}
-                  className={cn('h-8 px-4 grid place-items-center rounded-lg text-[13px] font-semibold transition-colors',
-                    on ? 'bg-white text-primary' : 'text-white/80 hover:text-white hover:bg-white/[0.08]')}>
+                  className={cn('h-9 px-4 grid place-items-center rounded-full text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    on ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>
                   {t.label}
                 </Link>
               );
@@ -235,7 +231,11 @@ export const PageHeader = ({ title, subtitle, actions, icon, noPrint }: { title:
           </nav>
         )}
       </div>
-      {actions && <div className="relative z-10 flex items-center gap-2 print:hidden">{actions}</div>}
+      <div className="flex shrink-0 items-center gap-3 print:hidden">
+        {actions}
+        <LiveChip />
+        <ClockChip />
+      </div>
     </header>
   );
 };
@@ -246,7 +246,7 @@ export const PageHeader = ({ title, subtitle, actions, icon, noPrint }: { title:
  */
 export const ExportPdfButton = ({ name, prepare }: { name: string; prepare?: () => Promise<unknown> }) => (
   <button onClick={async () => { await prepare?.(); await new Promise(r => setTimeout(r, 150)); await exportPdf(name); }}
-    className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white text-primary text-sm font-semibold hover:bg-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+    className="inline-flex items-center gap-2 h-12 px-5 rounded-full bg-primary text-primary-foreground text-[14px] font-semibold shadow-card hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas">
     <FilePdf size={18} weight="bold" /> Export PDF
   </button>
 );

@@ -76,10 +76,10 @@ export const DoctorApplications = () => {
     <>
       <PageHeader icon={IdentificationCard} title="Applications" subtitle="Check a doctor's or nurse's certificate before they can answer SOS calls." />
       <div className="p-6 space-y-5">
-        <div className="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-sm w-fit" role="tablist">
+        <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card w-fit" role="tablist">
           {(['pending', 'approved', 'rejected', 'all'] as const).map(f => (
             <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-              className={cn('px-3.5 py-1.5 text-sm rounded-lg transition-colors', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}>
+              className={cn('h-9 px-4 text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>
               {f === 'pending' ? 'Waiting' : f[0].toUpperCase() + f.slice(1)}
             </button>
           ))}
@@ -87,7 +87,7 @@ export const DoctorApplications = () => {
 
         {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
         {!loading && !apps.length ? (
-          <div className="rounded-[22px] border border-border bg-card px-6 py-12 text-center">
+          <div className="rounded-[28px] bg-card shadow-card px-6 py-12 text-center">
             <Tile icon={IdentificationCard} tone="teal" size="lg" round className="mx-auto" />
             <p className="mt-3 font-bold">Nothing here</p>
             <p className="text-sm text-muted-foreground mt-1">{filter === 'pending' ? 'No applications are waiting for review.' : 'No applications in this view.'}</p>
@@ -96,7 +96,7 @@ export const DoctorApplications = () => {
 
         <div className="grid xl:grid-cols-2 gap-5 stagger">
           {apps.map(a => (
-            <article key={a.id} className="rounded-[22px] border border-border bg-card p-6 shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)] flex flex-col gap-4">
+            <article key={a.id} className="rounded-[28px] bg-card p-6 shadow-card flex flex-col gap-4">
               <header className="flex items-center gap-4">
                 <span className="w-12 h-12 rounded-full bg-[hsl(175_77%_21%)] text-white grid place-items-center font-bold">
                   {a.fullName.replace(/^Dr\.?\s*/i, '').split(' ').map(w => w[0]).slice(0, 2).join('')}
@@ -123,8 +123,8 @@ export const DoctorApplications = () => {
               {a.rejectionReason ? <p className="text-[13px] text-destructive">Rejected: {a.rejectionReason}</p> : null}
               {a.status === 'pending' ? (
                 <div className="flex gap-2 pt-1 mt-auto">
-                  <Button className="flex-1 rounded-xl h-10" onClick={() => approve(a.id)}><CheckCircle size={18} weight="bold" /> Approve</Button>
-                  <Button className="flex-1 rounded-xl h-10" variant="outline" onClick={() => reject(a.id)}><XCircle size={18} weight="bold" /> Reject</Button>
+                  <Button className="flex-1 h-10" onClick={() => approve(a.id)}><CheckCircle size={18} weight="bold" /> Approve</Button>
+                  <Button className="flex-1 h-10" variant="outline" onClick={() => reject(a.id)}><XCircle size={18} weight="bold" /> Reject</Button>
                 </div>
               ) : null}
             </article>

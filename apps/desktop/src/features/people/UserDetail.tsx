@@ -8,8 +8,7 @@ import { Panel, Row as ListRow, Chip } from '../../components/ui/list';
 import { Button } from '../../components/ui/button';
 import { pushToast } from '../../components/toast/toast';
 import { RESPONDER_ROLES, STAFF_ROLES, roleLabel } from '../../lib/roles';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store';
+import { useSession } from '../../store';
 
 interface UserDetail {
   user: {
@@ -58,7 +57,7 @@ export const UserDetail = () => {
   useEffect(load, [load]);
 
   // Both take effect at once: SOS alerts and going on duty follow the role in the database.
-  const me = useSelector((st: RootState) => st.auth.user);
+  const me = useSession().user;
   const act = async (question: string, request: () => Promise<unknown>, done: string) => {
     if (!window.confirm(question)) return;
     setBusy(true);
@@ -112,14 +111,14 @@ export const UserDetail = () => {
         subtitle={`${u.phone ?? u.email ?? 'No contact'} · ${roleLabel(u.role)}${u.suspendedAt ? ` · Suspended: ${u.suspendedReason ?? ''}` : ''}`}
         actions={<>
           {RESPONDER_ROLES.includes(u.role) ? (
-            <button onClick={removeResponder} disabled={busy} className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white/[0.12] text-white text-sm font-medium hover:bg-white/[0.2] transition-colors disabled:opacity-60">
+            <button onClick={removeResponder} disabled={busy} className="inline-flex items-center gap-2 h-12 px-5 rounded-full bg-card text-foreground text-sm font-semibold shadow-card hover:bg-muted transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <UserMinus size={15} /> Remove responder status
             </button>
           ) : null}
-          <button onClick={u.suspendedAt ? restore : suspend} disabled={busy} className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white/[0.12] text-white text-sm font-medium hover:bg-white/[0.2] transition-colors disabled:opacity-60">
+          <button onClick={u.suspendedAt ? restore : suspend} disabled={busy} className="inline-flex items-center gap-2 h-12 px-5 rounded-full bg-card text-foreground text-sm font-semibold shadow-card hover:bg-muted transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {u.suspendedAt ? 'Restore account' : 'Suspend account'}
           </button>
-          <Link to="/command/admin/users" className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white/[0.12] text-white text-sm font-medium hover:bg-white/[0.2] transition-colors">
+          <Link to="/command/admin/users" className="inline-flex items-center gap-2 h-12 px-5 rounded-full bg-card text-foreground text-sm font-semibold shadow-card hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <ArrowLeft size={14} /> Back to users
           </Link>
         </>}
@@ -137,7 +136,7 @@ export const UserDetail = () => {
                 {STAFF_ROLES.map(r => <option key={r} value={r}>{roleLabel(r)}</option>)}
               </select>
               <input name="hospitalId" placeholder="Hospital id (hospital staff only)" defaultValue={(u as any).hospital ?? ''} className="h-9 w-72 rounded-md border border-input bg-transparent px-2 text-sm" aria-label="Hospital id" />
-              <Button type="submit" size="sm" className="rounded-lg" disabled={busy}>Change role</Button>
+              <Button type="submit" size="sm" disabled={busy}>Change role</Button>
             </form>
           </Panel>
         )}
@@ -182,7 +181,7 @@ export const UserDetail = () => {
                 </div>
               )}
               {empty.length > 0 && (
-                <p className="rounded-2xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
+                <p className="rounded-[28px] bg-card shadow-card px-6 py-4 text-sm text-muted-foreground">
                   Nothing on file for {empty.length > 1 ? `${empty.slice(0, -1).join(', ')} and ${empty[empty.length - 1]}` : empty[0]}.
                 </p>
               )}
@@ -198,7 +197,7 @@ export const UserDetail = () => {
                 summary={`Score ${c.score}% · Issued ${fmt(c.issuedAt)} · ${c.revokedAt ? `Revoked ${fmt(c.revokedAt)}` : `Expires ${fmt(c.expiresAt)}`}`}
                 right={<>
                   <Chip tone={active ? 'teal' : 'muted'}>{c.revokedAt ? 'Revoked' : active ? 'Active' : 'Expired'}</Chip>
-                  {active ? <Button size="sm" variant="ghost" className="rounded-lg text-muted-foreground hover:text-destructive" onClick={() => revoke(c)} disabled={busy}>Revoke</Button> : null}
+                  {active ? <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => revoke(c)} disabled={busy}>Revoke</Button> : null}
                 </>} />
             );
           }) : <p className="px-5 py-4 text-sm text-muted-foreground">No certificates earned.</p>}
@@ -225,7 +224,7 @@ const Field = ({ label, value }: { label: string; value: string }) => (
 );
 
 const Section = ({ title, icon, empty, children }: { title: string; icon?: React.ReactNode; empty: boolean; children: React.ReactNode }) => (
-  <section className="rounded-[22px] border border-border bg-card shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)]">
+  <section className="rounded-[28px] bg-card shadow-card">
     <header className="flex items-center gap-3 px-5 pt-4 pb-3 border-b border-border">
       <span className="w-8 h-8 rounded-[10px] grid place-items-center bg-[hsl(173_55%_92%)] text-[hsl(175_77%_24%)]">{icon}</span>
       <h2 className="text-[15px] font-extrabold tracking-[-0.01em]">{title}</h2>

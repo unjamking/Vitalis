@@ -12,7 +12,7 @@ import { Card, CardHeader, CardContent } from '../../components/ui/card';
 import { KPI } from '../../components/widgets/KPI';
 import { ExportPdfButton, PageHeader } from '../../components/layout/CommandShell';
 import { Bars, Empty, Meter, Note, RankList, Report, REPORT_COLORS, Ring, Section, ShareBar, Stat } from '../../components/print/Report';
-import { TYPE_LABEL } from '../../components/map/MapView';
+import { TYPE_LABEL } from '../../lib/format';
 
 interface Kpis { total: number; active: number; resolvedToday: number; byType: { _id: string; count: number }[]; medianAcceptSeconds: number | null; acceptedUnderMinutePct: number | null; acceptedCount: number; }
 interface TimePoint { date: string; count: number; resolved: number; }
@@ -160,7 +160,7 @@ export const ReportsOverview = () => {
 
 /** A chart panel: icon tile, bold title, one line under it, the chart filling the rest. */
 const ChartPanel = ({ icon, title, note, className, children }: { icon: Icon; title: string; note: string; className?: string; children: React.ReactNode }) => (
-  <section className={`flex flex-col h-[330px] rounded-[22px] border border-border bg-card shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)] ${className ?? ''}`}>
+  <section className={`flex flex-col h-[330px] rounded-[28px] bg-card shadow-card ${className ?? ''}`}>
     <header className="flex items-center gap-3 px-5 pt-4 pb-3">
       <Tile icon={icon} tone="teal" size="sm" />
       <div>

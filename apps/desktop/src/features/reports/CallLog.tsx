@@ -144,7 +144,7 @@ export const CallLog = () => {
       />
       <div className="p-6 max-w-5xl space-y-5">
         {/* Chain status: is the record intact, and how big is it. */}
-        <section className="flex items-center gap-5 rounded-[22px] border border-border bg-card px-6 py-5 shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)]">
+        <section className="flex items-center gap-5 rounded-[28px] bg-card px-6 py-5 shadow-card">
           <Tile icon={verify && !verify.valid ? Warning : SealCheck} tone={verify && !verify.valid ? 'sos' : verify ? 'deep' : 'teal'} size="lg" round />
           <div className="min-w-0 flex-1">
             <div className="text-[20px] font-extrabold tracking-[-0.02em]">
@@ -155,7 +155,7 @@ export const CallLog = () => {
               {blocks.length ? <> Last entry <span>{new Date(blocks[blocks.length - 1].timestamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>.</> : null}
             </div>
           </div>
-          <Button loading={loading} onClick={runVerify} className="rounded-xl h-10 px-5">{verify ? 'Check again' : 'Check the log'}</Button>
+          <Button loading={loading} onClick={runVerify} className="h-10 px-5">{verify ? 'Check again' : 'Check the log'}</Button>
         </section>
         <Panel title={`${total} ${total === 1 ? 'entry' : 'entries'}`} aside={<span className="text-[13px] text-muted-foreground">Newest first · entries can be added, never edited</span>}>
           {loadingBlocks && Array.from({ length: 5 }).map((_, i) => <div key={i} className="px-5 py-4"><Skeleton className="h-10" /></div>)}

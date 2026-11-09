@@ -1,4 +1,5 @@
-import { BatteryWarning, CalendarX, LockKey, MagnifyingGlass, PencilSimple, ShieldCheck, ShieldWarning, Trash, Warning } from '@phosphor-icons/react';
+import { BatteryWarning, CalendarX, LockKey, PencilSimple, ShieldCheck, ShieldWarning, Trash, Warning } from '@phosphor-icons/react';
+import { SearchPill } from '../../components/ui/input';
 import { Defibrillator } from '../../components/ui/aed-icon';
 import { KPI } from '../../components/widgets/KPI';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -110,24 +111,20 @@ export const Defibrillators = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-xl bg-card border border-border p-1 shadow-sm" role="tablist">
+          <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card" role="tablist">
             {FILTERS.map(([f, label]) => (
               <button
                 key={f}
                 role="tab"
                 aria-selected={filter === f}
                 onClick={() => setFilter(f)}
-                className={cn('px-3.5 py-1.5 text-sm rounded-lg transition-colors', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}
+                className={cn('h-9 px-4 text-sm rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', filter === f ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}
               >
                 {label} <span className="num opacity-70">{counts[f]}</span>
               </button>
             ))}
           </div>
-          <label className="relative ml-auto w-[min(320px,100%)]">
-            <span className="sr-only">Search defibrillators</span>
-            <MagnifyingGlass size={17} weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by place" className="w-full h-10 rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-ring/20 transition" />
-          </label>
+          <SearchPill value={query} onChange={setQuery} placeholder="Search by place" label="Search defibrillators" className="ml-auto w-[min(340px,100%)]" />
         </div>
 
         <div className="grid xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
@@ -166,15 +163,15 @@ export const Defibrillators = () => {
               </>}
               right={<>
                 {needsReview(a)
-                  ? <Button size="sm" className="rounded-lg" onClick={() => verify(a)} disabled={busy === a.id}>{a.status === 'in_use' ? 'Back in its cabinet' : a.verified ? 'Back in service' : 'Verify'}</Button>
+                  ? <Button size="sm" onClick={() => verify(a)} disabled={busy === a.id}>{a.status === 'in_use' ? 'Back in its cabinet' : a.verified ? 'Back in service' : 'Verify'}</Button>
                   : <Chip tone="teal"><ShieldCheck size={14} weight="fill" /> Verified</Chip>}
-                <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setDevice(a)} disabled={busy === a.id}>
+                <Button size="sm" variant="outline" onClick={() => setDevice(a)} disabled={busy === a.id}>
                   <LockKey size={15} /> Cabinet and log
                 </Button>
-                <Button size="icon-sm" variant="ghost" className="rounded-lg text-muted-foreground" onClick={() => setEditing(a)} disabled={busy === a.id} aria-label={`Edit ${a.name}`}>
+                <Button size="icon-sm" variant="ghost" className="text-muted-foreground" onClick={() => setEditing(a)} disabled={busy === a.id} aria-label={`Edit ${a.name}`}>
                   <PencilSimple size={17} />
                 </Button>
-                <Button size="icon-sm" variant="ghost" className="rounded-lg text-muted-foreground hover:text-destructive" onClick={() => remove(a)} disabled={busy === a.id} aria-label={`Remove ${a.name}`}>
+                <Button size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => remove(a)} disabled={busy === a.id} aria-label={`Remove ${a.name}`}>
                   <Trash size={17} />
                 </Button>
               </>}
@@ -182,7 +179,7 @@ export const Defibrillators = () => {
           ))}
         </Panel>
           {/* Where they are: sticks beside the list; picking a row flies here. */}
-          <div className="xl:sticky xl:top-6 h-[min(64vh,640px)] rounded-[22px] border border-border bg-card overflow-hidden shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)]">
+          <div className="xl:sticky xl:top-6 h-[min(64vh,640px)] rounded-[28px] bg-card overflow-hidden shadow-card">
             <Suspense fallback={<Skeleton className="w-full h-full" />}>
               <MapView legend="aeds" incidents={[]} aeds={shown.map(a => ({ id: a.id, name: a.name, placement: a.placement, verified: a.verified, coordinates: a.coordinates }))} focus={focus?.coordinates ?? null} />
             </Suspense>
@@ -232,7 +229,7 @@ const EditAed = ({ aed, onClose, onSaved }: { aed: Aed; onClose: () => void; onS
   };
 
   return (
-    <dialog ref={ref} onClose={onClose} className="w-[min(480px,92vw)] rounded-[22px] border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-[hsl(176_30%_10%/0.45)]">
+    <dialog ref={ref} onClose={onClose} className="w-[min(480px,92vw)] rounded-[28px] bg-card p-0 text-foreground shadow-2xl backdrop:bg-[hsl(176_30%_10%/0.45)]">
       <form onSubmit={save} className="p-6 space-y-4">
         <h2 className="text-lg font-extrabold tracking-[-0.01em]">Edit defibrillator</h2>
         <label className="block space-y-1.5"><span className="text-xs text-muted-foreground">Name</span>
@@ -253,8 +250,8 @@ const EditAed = ({ aed, onClose, onSaved }: { aed: Aed; onClose: () => void; onS
           </select></label>
         <p className="text-xs text-muted-foreground">Helpers are only sent to verified devices that are in service with pads in date.</p>
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" className="rounded-xl" onClick={() => ref.current?.close()}>Cancel</Button>
-          <Button type="submit" className="rounded-xl" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+          <Button type="button" variant="ghost" onClick={() => ref.current?.close()}>Cancel</Button>
+          <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
         </div>
       </form>
     </dialog>
@@ -348,14 +345,14 @@ const DeviceDialog = ({ aed, onClose, onChanged }: { aed: Aed; onClose: () => vo
 
   const b = aed.battery;
   return (
-    <dialog ref={ref} onClose={onClose} className="w-[min(560px,94vw)] max-h-[90vh] rounded-[22px] border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-[hsl(176_30%_10%/0.45)]">
+    <dialog ref={ref} onClose={onClose} className="w-[min(560px,94vw)] max-h-[90vh] rounded-[28px] bg-card p-0 text-foreground shadow-2xl backdrop:bg-[hsl(176_30%_10%/0.45)]">
       <div className="p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-extrabold tracking-[-0.01em]">{aed.name}</h2>
             <p className="text-sm text-muted-foreground">{aed.placement ?? 'No placement notes'} · {STATUS[aed.status]}</p>
           </div>
-          <Button variant="ghost" className="rounded-xl" onClick={() => ref.current?.close()}>Close</Button>
+          <Button variant="ghost" onClick={() => ref.current?.close()}>Close</Button>
         </div>
 
         <section className="space-y-2">
@@ -367,7 +364,7 @@ const DeviceDialog = ({ aed, onClose, onChanged }: { aed: Aed; onClose: () => vo
           <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void patch({ batteryPercent: Number(percent) }, 'Battery reading saved').then(ok => ok && setPercent('')); }}>
             <label className="sr-only" htmlFor="battery-reading">Battery reading, percent</label>
             <input id="battery-reading" type="number" inputMode="numeric" min={0} max={100} required value={percent} onChange={e => setPercent(e.target.value)} placeholder="Reading at inspection, %" className={cn(field, 'flex-1')} />
-            <Button type="submit" variant="outline" className="rounded-xl" disabled={saving === 'Battery reading saved'}>Save reading</Button>
+            <Button type="submit" variant="outline" disabled={saving === 'Battery reading saved'}>Save reading</Button>
           </form>
         </section>
 
@@ -389,9 +386,9 @@ const DeviceDialog = ({ aed, onClose, onChanged }: { aed: Aed; onClose: () => vo
                 <input aria-label="Reason (optional)" maxLength={200} value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason, e.g. inspection" className={field} />
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button className="rounded-xl" onClick={reveal} disabled={saving === 'reveal'}><LockKey size={16} /> Show code</Button>
-                {!changing && <Button variant="outline" className="rounded-xl" onClick={() => setChanging(true)}>Change code</Button>}
-                <Button variant="ghost" className="rounded-xl text-muted-foreground" onClick={remove}>Remove code</Button>
+                <Button onClick={reveal} disabled={saving === 'reveal'}><LockKey size={16} /> Show code</Button>
+                {!changing && <Button variant="outline" onClick={() => setChanging(true)}>Change code</Button>}
+                <Button variant="ghost" className="text-muted-foreground" onClick={remove}>Remove code</Button>
               </div>
             </div>
           ) : (
@@ -401,8 +398,8 @@ const DeviceDialog = ({ aed, onClose, onChanged }: { aed: Aed; onClose: () => vo
             <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void patch({ cabinetCode: newCode }, aed.hasCode ? 'Code changed' : 'Code set').then(ok => { if (ok) { setNewCode(''); setChanging(false); } }); }}>
               <label className="sr-only" htmlFor="cabinet-code">New cabinet code</label>
               <input id="cabinet-code" inputMode="numeric" autoComplete="off" pattern="[0-9]{4,8}" title="4 to 8 digits" required value={newCode} onChange={e => setNewCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))} placeholder="4 to 8 digits" className={cn(field, 'flex-1 num tracking-[0.2em] placeholder:tracking-normal')} />
-              <Button type="submit" className="rounded-xl" disabled={!!saving}>{aed.hasCode ? 'Save new code' : 'Set code'}</Button>
-              {aed.hasCode && <Button type="button" variant="ghost" className="rounded-xl" onClick={() => setChanging(false)}>Cancel</Button>}
+              <Button type="submit" disabled={!!saving}>{aed.hasCode ? 'Save new code' : 'Set code'}</Button>
+              {aed.hasCode && <Button type="button" variant="ghost" onClick={() => setChanging(false)}>Cancel</Button>}
             </form>
           )}
         </section>

@@ -41,6 +41,8 @@
     --sidebar-border: 175 50% 24%;
     --sidebar-ring: 173 79% 50%;
 
+    /* The canvas every card floats on: a step darker than the work surface so white cards lift off it. */
+    --canvas: 40 12% 91%;
     --teal: 173 79% 37%;               /* #14A897: live, selected, responders */
     --sos: 0 72% 51%;
     --warn: 32 92% 46%;
@@ -66,28 +68,12 @@
   /* Codes that are literally codes: case numbers, coordinates, hashes. */
   .code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; }
 
-  /* The green frame's faint street-map texture (an abstract of central Tirana's ring and axes). */
-  .frame-texture {
-    background-color: hsl(var(--sidebar-background));
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1.2'%3E%3Ccircle cx='320' cy='320' r='120'/%3E%3Ccircle cx='320' cy='320' r='210'/%3E%3Cpath d='M320 0v640M0 320h640M60 40l520 560M600 60L40 580M0 180c160 40 280 20 640 120M0 470c200-60 380-20 640-90'/%3E%3C/svg%3E");
-    background-size: 640px 640px;
-  }
+  /* Sign-in (features/auth/Login.tsx): the film's frame opens once as the screen appears. */
+  .login-film { animation: film-in 0.8s var(--ease-out) both; }
+  @media (prefers-reduced-motion: reduce) { .login-film { animation: none; } }
 
-  /* Page header band: the frame's green continues behind the title; the first block below
-     overlaps its lower edge (the phone app's header pattern). */
-  .page-band { position: relative; overflow: hidden; }
-  .page-band::after {
-    content: '';
-    position: absolute;
-    right: -120px;
-    top: -160px;
-    width: 420px;
-    height: 420px;
-    border-radius: 9999px;
-    background: hsl(0 0% 100% / 0.05);
-    pointer-events: none;
-  }
-  .page-band + * { margin-top: -3.25rem; position: relative; }
+  /* Page header: sits on the canvas; its parts and the block after it build in (entrance choreography). */
+  .page-band { position: relative; }
 
   /* Map: OpenStreetMap tiles washed into the brand's off-white and green ink. */
   .map-brand .leaflet-tile-pane { filter: grayscale(1) sepia(0.22) hue-rotate(118deg) saturate(0.55) brightness(1.05) contrast(0.86); }
@@ -140,8 +126,16 @@
 .stagger > *:nth-child(9) { --d: calc(var(--base, 0ms) + 420ms); }
 .stagger > *:nth-child(10) { --d: calc(var(--base, 0ms) + 450ms); }
 .stagger > *:nth-child(n+11) { --d: calc(var(--base, 0ms) + 480ms); }
+/* The page header already leaves 24 px under it; the block after it does not add its own top padding. */
+.page-band + * { padding-top: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .rise, .rise-side, .page-band > *, .page-band + * > *, .stagger > * { animation: none; }
+}
+
+@keyframes film-in {
+  from { opacity: 0; transform: scale(1.015); clip-path: inset(2.5% round 44px); }
+  to { opacity: 1; transform: none; clip-path: inset(0 round 32px); }
 }
 
 @keyframes pin-pulse {

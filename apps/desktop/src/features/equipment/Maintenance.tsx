@@ -44,7 +44,7 @@ export const Maintenance = () => {
           {d.task ? (
             <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
               <span className="flex-1">{d.task.note}{d.task.assignee ? ` · ${d.task.assignee.name}` : ''}{d.task.dueAt ? ` · by ${day(d.task.dueAt)}` : ''}</span>
-              <Button size="sm" variant="outline" className="rounded-lg" disabled={busy} onClick={() => act(() => api.post(`/aeds/${d.id}/task/done`, {}), 'Task closed')}>Done</Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => act(() => api.post(`/aeds/${d.id}/task/done`, {}), 'Task closed')}>Done</Button>
             </div>
           ) : (
             <form className="flex flex-wrap items-center gap-2" onSubmit={e => {
@@ -59,7 +59,7 @@ export const Maintenance = () => {
                 {operators.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
               </select>
               <input name="dueAt" type="date" className="h-8 rounded-lg border border-border bg-card px-2 text-sm" aria-label="Due" />
-              <Button type="submit" size="sm" className="rounded-lg" disabled={busy}>Assign</Button>
+              <Button type="submit" size="sm" disabled={busy}>Assign</Button>
             </form>
           )}
         </div>

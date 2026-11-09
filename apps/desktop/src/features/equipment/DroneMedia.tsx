@@ -5,8 +5,7 @@ import { socket } from '../../realtime/socket';
 import { Button } from '../../components/ui/button';
 import { Panel, Row } from '../../components/ui/list';
 import { pushToast } from '../../components/toast/toast';
-import { TYPE_LABEL } from '../../components/map/MapView';
-import { timeAgo } from '../../lib/format';
+import { TYPE_LABEL, timeAgo } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
 
 /**
@@ -160,7 +159,7 @@ const Viewer = ({ item, url, onClose }: { item: Media; url: string; onClose: () 
   useEffect(() => { ref.current?.showModal(); }, []);
   const title = `${item.kind === 'photo' ? 'Photo' : 'Video'} from ${item.droneId}`;
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={title} className="m-auto w-[min(960px,92vw)] rounded-2xl border border-border bg-card p-0 text-foreground backdrop:bg-black/60">
+    <dialog ref={ref} onClose={onClose} aria-label={title} className="m-auto w-[min(960px,92vw)] rounded-[28px] bg-card p-0 text-foreground backdrop:bg-black/60">
       <div className="flex items-center justify-between gap-3 px-5 h-14 border-b border-border">
         <h2 className="text-[16px] font-extrabold">{title}</h2>
         <Button size="icon-sm" variant="ghost" aria-label="Close" onClick={() => ref.current?.close()}><X size={18} /></Button>

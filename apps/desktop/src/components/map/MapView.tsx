@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AED_BOLT, DEFIB_HEART_FILL } from '../ui/aed-icon';
+import { TYPE_LABEL } from '../../lib/format';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -25,15 +26,6 @@ export interface MapResponder {
 }
 
 const TIRANA: [number, number] = [41.3275, 19.8189];
-
-export const TYPE_LABEL: Record<string, string> = {
-  cardiac: 'Cardiac arrest',
-  medical: 'Medical emergency',
-  trauma: 'Injury',
-  blood_needed: 'Blood needed',
-  rare_medicine: 'Medicine needed',
-  other: 'Emergency',
-};
 
 // Red for the most urgent, amber next, slate for the rest. Teal is Vitalis: responders, AEDs.
 const priorityColor = (p: number) => (p === 1 ? '#D92D2D' : p === 2 ? '#E07A10' : '#5B6B69');

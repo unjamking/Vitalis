@@ -16,8 +16,6 @@ const TONES = {
   blue: TEAL,
   violet: DEEP,
   slate: 'bg-muted text-muted-foreground',
-  // On the green band: translucent white, like the phone app's header tile.
-  band: 'bg-white/[0.14] text-white',
   solid: 'bg-[hsl(var(--teal))] text-white',
 } as const;
 const SIZES = { sm: 'w-8 h-8 rounded-[10px]', md: 'w-10 h-10 rounded-xl', lg: 'w-12 h-12 rounded-[14px]' } as const;

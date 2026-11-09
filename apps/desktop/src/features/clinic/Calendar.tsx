@@ -99,23 +99,23 @@ export const ClinicCalendar = () => {
           {hasClinic === false && (
             <Panel><p className="px-5 py-4 text-[14px]">Patients cannot book you yet. <Link to="/command/clinic/settings" className="font-semibold text-primary underline underline-offset-2">Set your hours and fees</Link> first.</p></Panel>
           )}
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 shadow-[0_10px_24px_-14px_hsl(176_30%_10%/0.25)]">
-            <div className="flex items-center gap-1 rounded-xl bg-muted/60 p-1" role="tablist">
+          <div className="flex flex-wrap items-center gap-3 rounded-[28px] bg-card px-4 py-3 shadow-card">
+            <div className="flex items-center gap-1 rounded-full bg-muted/70 p-1" role="tablist">
               {(['day', 'week', 'month'] as View[]).map(v => (
                 <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                  className={cn('px-3.5 py-1.5 text-sm rounded-lg capitalize transition-colors', view === v ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground')}>{v}</button>
+                  className={cn('h-9 px-4 text-sm rounded-full capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', view === v ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>{v}</button>
               ))}
             </div>
             <div className="flex items-center gap-1">
-              <Button size="icon" variant="outline" className="rounded-lg" onClick={() => step(-1)} aria-label="Previous"><CaretLeft size={16} /></Button>
-              <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setAnchor(today)}>Today</Button>
-              <Button size="icon" variant="outline" className="rounded-lg" onClick={() => step(1)} aria-label="Next"><CaretRight size={16} /></Button>
+              <Button size="icon" variant="outline" onClick={() => step(-1)} aria-label="Previous"><CaretLeft size={16} /></Button>
+              <Button size="sm" variant="outline" onClick={() => setAnchor(today)}>Today</Button>
+              <Button size="icon" variant="outline" onClick={() => step(1)} aria-label="Next"><CaretRight size={16} /></Button>
             </div>
             <h2 className="text-[18px] font-extrabold tracking-[-0.01em]">{title}</h2>
           </div>
 
           {view === 'month' ? (
-            <section className="rounded-2xl border border-border bg-card overflow-hidden">
+            <section className="rounded-[28px] bg-card shadow-card overflow-hidden">
               <div className="grid grid-cols-7 border-b border-border text-[12px] font-semibold text-muted-foreground">
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <div key={d} className="px-3 py-2">{d}</div>)}
               </div>
@@ -136,7 +136,7 @@ export const ClinicCalendar = () => {
               </div>
             </section>
           ) : (
-            <section className="rounded-2xl border border-border bg-card overflow-hidden">
+            <section className="rounded-[28px] bg-card shadow-card overflow-hidden">
               <div className="grid" style={{ gridTemplateColumns: `56px repeat(${range.days}, minmax(0, 1fr))` }}>
                 <div className="border-b border-border" />
                 {Array.from({ length: range.days }, (_, i) => addDays(range.from, i)).map(date => (
@@ -281,13 +281,13 @@ const BookingPanel = ({ booking: b, onClose, onChanged }: { booking: Booking; on
           <dt className="text-muted-foreground">Records</dt><dd>{b.shareRecord ? 'Shared with you for this consultation' : 'Not shared'}</dd>
         </dl>
         <div className="flex flex-wrap gap-2 pt-1">
-          {b.status === 'requested' && <Button size="sm" className="rounded-lg" disabled={busy} onClick={() => post('confirm', {}, 'Confirmed')}>Confirm</Button>}
-          {b.status === 'requested' && <Button size="sm" variant="outline" className="rounded-lg" disabled={busy} onClick={() => post('decline', {}, 'Declined')}>Decline</Button>}
-          {b.shareRecord && b.status !== 'cancelled' && b.status !== 'declined' && <Button size="sm" variant="outline" className="rounded-lg" onClick={() => toggle('record')}>Patient record</Button>}
-          {canWrite && <Button size="sm" variant="outline" className="rounded-lg" onClick={() => toggle('summary')}>{b.summary?.summary ? 'Edit summary' : 'Write summary'}</Button>}
-          {(b.status === 'confirmed' || b.status === 'completed') && <Button size="sm" variant="outline" className="rounded-lg" onClick={() => toggle('followup')}>Follow-up</Button>}
-          {open && <Button size="sm" variant="outline" className="rounded-lg" disabled={busy} onClick={() => toggle('move')}>Reschedule</Button>}
-          {b.status === 'confirmed' && <Button size="sm" variant="ghost" className="rounded-lg text-muted-foreground" disabled={busy} onClick={() => { if (window.confirm('Cancel this consultation? The patient is told in the app.')) void post('cancel', {}, 'Cancelled'); }}>Cancel</Button>}
+          {b.status === 'requested' && <Button size="sm" disabled={busy} onClick={() => post('confirm', {}, 'Confirmed')}>Confirm</Button>}
+          {b.status === 'requested' && <Button size="sm" variant="outline" disabled={busy} onClick={() => post('decline', {}, 'Declined')}>Decline</Button>}
+          {b.shareRecord && b.status !== 'cancelled' && b.status !== 'declined' && <Button size="sm" variant="outline" onClick={() => toggle('record')}>Patient record</Button>}
+          {canWrite && <Button size="sm" variant="outline" onClick={() => toggle('summary')}>{b.summary?.summary ? 'Edit summary' : 'Write summary'}</Button>}
+          {(b.status === 'confirmed' || b.status === 'completed') && <Button size="sm" variant="outline" onClick={() => toggle('followup')}>Follow-up</Button>}
+          {open && <Button size="sm" variant="outline" disabled={busy} onClick={() => toggle('move')}>Reschedule</Button>}
+          {b.status === 'confirmed' && <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => { if (window.confirm('Cancel this consultation? The patient is told in the app.')) void post('cancel', {}, 'Cancelled'); }}>Cancel</Button>}
         </div>
 
         {mode === 'move' && <SlotPicker slots={slots} busy={busy} onPick={t => post('reschedule', { startsAt: t }, 'Moved')} />}
@@ -342,7 +342,7 @@ const BookingPanel = ({ booking: b, onClose, onChanged }: { booking: Booking; on
             <textarea value={draft.recommendations} onChange={e => setDraft({ ...draft, recommendations: e.target.value })} rows={3} maxLength={4000} placeholder="Recommendations" className={TEXTAREA} aria-label="Recommendations" />
             <textarea value={draft.summary} onChange={e => setDraft({ ...draft, summary: e.target.value })} rows={3} maxLength={4000} required placeholder="Summary for the patient" className={TEXTAREA} aria-label="Summary" />
             <p className="text-[12px] text-muted-foreground">Saving completes the consultation. Not a prescription, a sick note or a signed medical document.</p>
-            <Button type="submit" size="sm" className="rounded-lg" disabled={busy || draft.summary.trim().length < 3}>Save summary</Button>
+            <Button type="submit" size="sm" disabled={busy || draft.summary.trim().length < 3}>Save summary</Button>
           </form>
         )}
 
@@ -351,7 +351,7 @@ const BookingPanel = ({ booking: b, onClose, onChanged }: { booking: Booking; on
             <div className="font-semibold">Summary</div>
             <div>{b.summary.summary}</div>
             {b.summary.recommendations && <div className="text-muted-foreground">Recommendations: {b.summary.recommendations}</div>}
-            <Button size="sm" variant="ghost" className="rounded-lg -ml-2" onClick={() => exportPdf(`consultation summary ${b.patient.name ?? ''}`)}>Export PDF</Button>
+            <Button size="sm" variant="ghost" className="-ml-2" onClick={() => exportPdf(`consultation summary ${b.patient.name ?? ''}`)}>Export PDF</Button>
           </div>
         )}
       </div>

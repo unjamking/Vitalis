@@ -58,7 +58,7 @@ export const ClinicSettings = () => {
   return (
     <>
       <PageHeader icon={Sliders} title="Clinic settings" subtitle="When patients can book you, what you offer and what it costs."
-        actions={<Button onClick={save} disabled={saving} className="rounded-xl bg-white text-primary hover:bg-white/90 h-10 px-4 font-semibold">Save</Button>} />
+        actions={<Button onClick={save} disabled={saving} className="h-12 px-6 font-semibold shadow-card">Save</Button>} />
       <div className="p-6 max-w-4xl space-y-5">
         <Panel title="Consultations and fees" aside={<span className="text-[13px] text-muted-foreground">Prices in lekë, paid at the consultation</span>}>
           <div className="p-4 space-y-2">
@@ -74,7 +74,7 @@ export const ClinicSettings = () => {
                 <Button size="icon" variant="ghost" aria-label="Remove" onClick={() => set({ consultationTypes: c.consultationTypes.filter((_, j) => j !== i) })}><Trash size={16} /></Button>
               </div>
             ))}
-            <Button size="sm" variant="outline" className="rounded-lg" onClick={() => set({ consultationTypes: [...c.consultationTypes, { name: '', minutes: 30, price: 0, online: false, active: true }] })}><Plus size={16} /> Add a type</Button>
+            <Button size="sm" variant="outline" onClick={() => set({ consultationTypes: [...c.consultationTypes, { name: '', minutes: 30, price: 0, online: false, active: true }] })}><Plus size={16} /> Add a type</Button>
           </div>
         </Panel>
 
@@ -95,7 +95,7 @@ export const ClinicSettings = () => {
                         <button onClick={() => set({ workingHours: c.workingHours.filter((_, j) => j !== i) })} aria-label="Remove hours" className="text-muted-foreground hover:text-foreground"><Trash size={14} /></button>
                       </span>
                     ))}
-                    <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => set({ workingHours: [...c.workingHours, { day, start: '09:00', end: '13:00' }] })}><Plus size={14} /> Hours</Button>
+                    <Button size="sm" variant="ghost" onClick={() => set({ workingHours: [...c.workingHours, { day, start: '09:00', end: '13:00' }] })}><Plus size={14} /> Hours</Button>
                   </div>
                 </div>
               );
@@ -107,7 +107,7 @@ export const ClinicSettings = () => {
           <div className="p-4 space-y-3">
             <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); if (dayOff) { set({ daysOff: [...new Set([...c.daysOff, dayOff])].sort() }); setDayOff(''); } }}>
               <input type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} className={FIELD} aria-label="Day off" />
-              <Button type="submit" size="sm" variant="outline" className="rounded-lg" disabled={!dayOff}>Add</Button>
+              <Button type="submit" size="sm" variant="outline" disabled={!dayOff}>Add</Button>
             </form>
             <div className="flex flex-wrap gap-2">
               {c.daysOff.length === 0 && <span className="text-sm text-muted-foreground">None. Bookings already made on a new day off stay: cancel or move them in the calendar.</span>}

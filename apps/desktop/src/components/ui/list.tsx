@@ -8,14 +8,14 @@ import { cn } from '../../lib/utils';
  * panel, rows with an icon tile, a bold title, one summary line and whatever sits on the right.
  */
 export const Panel = ({ title, aside, children, className }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={cn('rounded-2xl border border-border bg-card overflow-hidden', className)}>
+  <section className={cn('rounded-[28px] bg-card shadow-card overflow-hidden', className)}>
     {title && (
-      <div className="flex items-center justify-between gap-3 px-5 h-14 border-b border-border">
-        <h2 className="text-[16px] font-extrabold tracking-[-0.01em]">{title}</h2>
+      <div className="flex items-center justify-between gap-3 px-6 h-16 border-b border-border/70">
+        <h2 className="text-[18px] font-extrabold tracking-[-0.015em]">{title}</h2>
         {aside}
       </div>
     )}
-    <div className="divide-y divide-border stagger" style={{ ['--base' as string]: '180ms' }}>{children}</div>
+    <div className="divide-y divide-border/70 stagger" style={{ ['--base' as string]: '180ms' }}>{children}</div>
   </section>
 );
 
@@ -34,13 +34,13 @@ export const Row = ({
   className?: string;
 }) => (
   <div
-    className={cn('flex items-center gap-4 px-5 py-3.5 transition-colors', onClick && 'cursor-pointer hover:bg-muted/50', active && 'bg-accent/60 hover:bg-accent/60', className)}
+    className={cn('flex items-center gap-4 px-6 py-4 transition-colors', onClick && 'cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', active && 'bg-accent/60 hover:bg-accent/60', className)}
     onClick={onClick}
     onKeyDown={onClick ? e => { if (e.key === 'Enter') onClick(); } : undefined}
     tabIndex={onClick ? 0 : undefined}
     role={onClick ? 'button' : undefined}
   >
-    <Tile icon={icon} tone={tone} />
+    <Tile icon={icon} tone={tone} round />
     <div className="min-w-0 flex-1">
       <div className="font-bold truncate">{title}</div>
       {summary && <div className="text-[13px] text-muted-foreground truncate">{summary}</div>}
@@ -52,7 +52,7 @@ export const Row = ({
 
 /** A small fact chip: "24 hours", "Pads 11/2027". */
 export const Chip = ({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'teal' | 'sos' | 'amber' }) => (
-  <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-medium', {
+  <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium', {
     muted: 'bg-muted text-muted-foreground',
     teal: 'bg-[hsl(173_55%_92%)] text-[hsl(175_77%_24%)]',
     sos: 'bg-[hsl(0_80%_95%)] text-[hsl(0_72%_45%)]',

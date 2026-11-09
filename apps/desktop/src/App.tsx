@@ -1,27 +1,31 @@
+import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { RootState } from './store';
+import { useSession } from './store';
 import { Login } from './features/auth/Login';
 import { CommandShell } from './components/layout/CommandShell';
-import { LiveCalls } from './features/live-calls/LiveCalls';
-import { Defibrillators } from './features/equipment/Defibrillators';
-import { Drones } from './features/equipment/Drones';
-import { CallLog } from './features/reports/CallLog';
-import { ReportsOverview } from './features/reports/Overview';
-import { Platform } from './features/reports/Platform';
-import { Users } from './features/people/Users';
-import { UserDetail } from './features/people/UserDetail';
-import { DoctorApplications } from './features/people/DoctorApplications';
-import { Audit } from './features/people/Audit';
-import { FeedbackPage } from './features/people/Feedback';
-import { HospitalPage } from './features/hospital/Hospital';
-import { Incoming } from './features/hospital/Incoming';
-import { ClinicCalendar } from './features/clinic/Calendar';
-import { ClinicSettings } from './features/clinic/Settings';
 import { Toaster } from './components/ui/sonner';
 
+// Each page loads on its first visit, so the console opens without every role's maps, charts and
+// admin screens. CommandShell holds the Suspense around the page.
+const page = (load: () => Promise<Record<string, any>>, name: string) => lazy(() => load().then(m => ({ default: m[name] })));
+const LiveCalls = page(() => import('./features/live-calls/LiveCalls'), 'LiveCalls');
+const Defibrillators = page(() => import('./features/equipment/Defibrillators'), 'Defibrillators');
+const Drones = page(() => import('./features/equipment/Drones'), 'Drones');
+const CallLog = page(() => import('./features/reports/CallLog'), 'CallLog');
+const ReportsOverview = page(() => import('./features/reports/Overview'), 'ReportsOverview');
+const Platform = page(() => import('./features/reports/Platform'), 'Platform');
+const Users = page(() => import('./features/people/Users'), 'Users');
+const UserDetail = page(() => import('./features/people/UserDetail'), 'UserDetail');
+const DoctorApplications = page(() => import('./features/people/DoctorApplications'), 'DoctorApplications');
+const Audit = page(() => import('./features/people/Audit'), 'Audit');
+const FeedbackPage = page(() => import('./features/people/Feedback'), 'FeedbackPage');
+const HospitalPage = page(() => import('./features/hospital/Hospital'), 'HospitalPage');
+const Incoming = page(() => import('./features/hospital/Incoming'), 'Incoming');
+const ClinicCalendar = page(() => import('./features/clinic/Calendar'), 'ClinicCalendar');
+const ClinicSettings = page(() => import('./features/clinic/Settings'), 'ClinicSettings');
+
 const Protected = ({ children }: { children: JSX.Element }) => {
-  const t = useSelector((s: RootState) => s.auth.accessToken);
+  const t = useSession().accessToken;
   return t ? children : <Navigate to="/login" replace />;
 };
 

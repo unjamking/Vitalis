@@ -1,3 +1,14 @@
+// Emergency type names, shared by the map and the pages around it (kept out of MapView so a page
+// that only needs a name does not pull Leaflet into its chunk).
+export const TYPE_LABEL: Record<string, string> = {
+  cardiac: 'Cardiac arrest',
+  medical: 'Medical emergency',
+  trauma: 'Injury',
+  blood_needed: 'Blood needed',
+  rare_medicine: 'Medicine needed',
+  other: 'Emergency',
+};
+
 export const formatEta = (sec?: number | null) => {
   if (sec == null) return '—';
   if (sec < 60) return `${Math.max(1, Math.round(sec))}s`;
@@ -17,3 +28,11 @@ export const timeAgo = (iso: string) => {
 };
 
 export const shortId = (id: string) => id?.slice(-6).toUpperCase();
+
+/** Morning, afternoon or evening by the clock in Tirana, not the computer's own zone. */
+export const greeting = (name?: string) => {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Tirane' }).format(new Date()));
+  const part = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening';
+  const first = name?.trim().split(/\s+/)[0];
+  return `Good ${part}${first ? `, ${first}` : ''}`;
+};
