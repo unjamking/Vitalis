@@ -15,7 +15,7 @@ import {
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'expo-router';
-import { Accessibility, Activity, AlertTriangle, Heart, Award, Languages, Mic, Calendar, FileText, LogOut, Phone, Pill, Syringe, User, UserCircle, Users, X } from 'lucide-react-native';
+import { Accessibility, Activity, AlertTriangle, Heart, Award, Languages, Mic, Moon, Calendar, FileText, LogOut, Phone, Pill, Syringe, User, UserCircle, Users, X } from 'lucide-react-native';
 import { toast } from 'sonner-native';
 import { api, PRIVACY_URL } from '@/lib/api';
 import { signOut } from '@/lib/session';
@@ -29,7 +29,7 @@ import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
 import { RootState, setSession, setTraining } from '@/lib/store';
 import type { TrainingCertification, TrainingEnrollment } from '@/lib/store';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, setTheme, themeMode } from '@/lib/theme';
 import { apiError, lang, locale, setLanguage, t } from '@/lib/i18n';
 import { formatPhone, isE164, toE164 } from '@/lib/geo';
 import { setFallDetection, useFallDetectionEnabled } from '@/lib/fallDetection';
@@ -805,6 +805,26 @@ export default function Profile() {
                 accessibilityState={{ selected: lang === code }}
               >
                 <Text style={[styles.choiceLabel, lang === code && styles.choiceLabelActive]}>{code === 'sq' ? 'Shqip' : 'English'}</Text>
+              </Pressable>
+            ))}
+            </View>
+            </View>
+          </View>
+
+          <View style={[styles.switchRow, styles.rowDivider]}>
+            <View style={styles.tile}><Moon size={18} color={colors.purple} /></View>
+            <View style={{ flex: 1, gap: 8 }}>
+            <Text style={styles.rowTitle}>{t('Appearance')}</Text>
+            <View style={styles.selectionRow}>
+            {(['light', 'dark'] as const).map((mode) => (
+              <Pressable
+                key={mode}
+                onPress={() => void setTheme(mode)}
+                style={[styles.choiceChip, themeMode === mode && styles.choiceChipActive]}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: themeMode === mode }}
+              >
+                <Text style={[styles.choiceLabel, themeMode === mode && styles.choiceLabelActive]}>{mode === 'light' ? t('Light') : t('Dark')}</Text>
               </Pressable>
             ))}
             </View>

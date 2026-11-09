@@ -1,4 +1,4 @@
-// Plain hex: these colours are written into SVG markup, so they cannot be iOS dynamic colours.
+// The light palette in both themes: the illustrations carry their own light disc.
 import { lightColors as colors } from './theme';
 
 // One illustration set for the first-aid courses, keyed by course slug.

@@ -1,4 +1,6 @@
-import { Appearance, DynamicColorIOS, Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { reloadAppAsync } from 'expo';
 
 // Soft teal on warm off-white — must mirror apps/desktop tokens.
 // Web defines these as HSL CSS vars; we materialize the same values here:
@@ -78,17 +80,30 @@ const darkColors: typeof lightColors = {
   chrome: 'rgba(20,29,32,0.97)',
 };
 
-// iOS resolves each colour against the system appearance itself, live, so switching to dark mode
-// recolours every screen without a re-render. Android and web pick the palette at launch.
-// Typed as plain strings for callers: they only hand these to style and colour props, which take
-// the iOS dynamic value. Never build strings from them (SVG markup uses lightColors).
-const scheme = Appearance.getColorScheme();
-export const colors = Object.fromEntries(
-  (Object.keys(lightColors) as (keyof typeof lightColors)[]).map((k) => [
-    k,
-    Platform.OS === 'ios' ? DynamicColorIOS({ light: lightColors[k], dark: darkColors[k] }) : scheme === 'dark' ? darkColors[k] : lightColors[k],
-  ]),
-) as unknown as typeof lightColors;
+// Light unless the user picks dark (Profile → Settings → Appearance). Read synchronously at launch,
+// like the language: styles are built from it at module load.
+export type ThemeMode = 'light' | 'dark';
+const THEME_KEY = 'theme';
+const readTheme = () => {
+  try {
+    return Platform.OS === 'web' ? window.localStorage.getItem(THEME_KEY) : SecureStore.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+};
+export const themeMode: ThemeMode = readTheme() === 'dark' ? 'dark' : 'light';
+// The app's own choice wins over the phone's: status bar, keyboard, alerts and switches follow it too.
+Appearance.setColorScheme?.(themeMode);
+
+export const colors = themeMode === 'dark' ? darkColors : lightColors;
+
+/** Saves the choice and reloads, so every screen is rebuilt in the new colours (as Language does). */
+export async function setTheme(next: ThemeMode) {
+  if (next === themeMode) return;
+  if (Platform.OS === 'web') window.localStorage.setItem(THEME_KEY, next);
+  else await SecureStore.setItemAsync(THEME_KEY, next);
+  await reloadAppAsync('Theme changed');
+}
 
 export const radius = {
   sm: 8,
