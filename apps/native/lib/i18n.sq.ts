@@ -370,6 +370,7 @@ export const ui: Record<string, string> = {
   '{n} questions': '{n} pyetje',
   '1 unit': '1 njësi',
   'For you': 'Për ju',
+  'Tap to follow your SOS': 'Prekni për të ndjekur SOS-in tuaj',
   'Your {type} blood can help today': 'Gjaku juaj {type} mund të ndihmojë sot',
   'Hospitals short of blood you can give': 'Spitale që kanë mungesë gjaku që ju mund të jepni',
   'Hospital': 'Spital',

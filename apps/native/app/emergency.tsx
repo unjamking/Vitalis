@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { callNumber, distanceM, etaMinutes, formatDistance, LngLat } from '@/lib
 import { colors, radius } from '@/lib/theme';
 import { apiError, t, tn } from '@/lib/i18n';
 import { RESPONDER_ROLES, roleLabel } from '@/lib/roles';
+import { useSosActivity } from '@/lib/sosActivity';
 
 type Phase = 'countdown' | 'sending' | 'live' | 'ended';
 type Person = { _id: string; name: string; role: string } | string | null | undefined;
@@ -189,6 +190,26 @@ export default function EmergencyScreen() {
         },
       },
     ]);
+
+  // The same headline on the Lock Screen and in the Dynamic Island, with the responder's ETA as a timer.
+  const assignedId = idOf(emergency?.responder);
+  const etaSeconds = emergency?.etaSeconds;
+  // eslint-disable-next-line react-hooks/purity -- the arrival time is fixed once, when the responder accepts
+  const etaAt = useMemo(() => (assignedId && etaSeconds ? Date.now() + etaSeconds * 1000 : undefined), [assignedId, etaSeconds]);
+  const withYou = ['on_scene', 'assistance', 'handed_over'].includes(emergency?.status ?? '');
+  useSosActivity(
+    !emergency || phase === 'countdown' || phase === 'sending'
+      ? null
+      : {
+          ended: phase === 'ended',
+          title: phase === 'ended' ? (emergency.status === 'cancelled' ? t('SOS cancelled') : t('Incident closed'))
+            : !assignedId ? t('Alerting responders nearby')
+            : withYou ? t('Help is with you')
+            : t('Help is on the way'),
+          subtitle: assignedId ? `${nameOf(emergency.responder) ?? t('Responder')} · ${roleOf(emergency.responder)}` : t('Tap to follow your SOS'),
+          etaAt: phase !== 'ended' && !withYou ? etaAt : undefined,
+        },
+  );
 
   if (phase === 'countdown') {
     return (
