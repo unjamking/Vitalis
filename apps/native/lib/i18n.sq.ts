@@ -69,6 +69,8 @@ export const ui: Record<string, string> = {
   'For accounts created with an email address.': 'Për llogaritë e krijuara me adresë emaili.',
   'Email': 'Email',
   'Password': 'Fjalëkalimi',
+  'Show password': 'Shfaq fjalëkalimin',
+  'Hide password': 'Fshih fjalëkalimin',
   'Sign in': 'Hyr',
   'This account is for the Vitalis desktop console.': 'Kjo llogari është për konsolën e Vitalis në kompjuter.',
   'Check your connection and try again.': 'Kontrolloni lidhjen dhe provoni përsëri.',

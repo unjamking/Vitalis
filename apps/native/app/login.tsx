@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
-import { ArrowLeft, Check, X } from 'lucide-react-native';
+import { ArrowLeft, Check, Eye, EyeOff, X } from 'lucide-react-native';
 import { toast } from 'sonner-native';
 
 import { Button } from '@/components/ui/Button';
@@ -291,7 +291,7 @@ export default function SignIn() {
       body: (
         <>
           <Field label={t("Email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
-          <Field label={t("Password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" />
+          <PasswordField value={password} onChangeText={setPassword} />
         </>
       ),
       cta: <Button size="lg" style={styles.primaryButton} onPress={emailSignIn} loading={busy} disabled={!email.trim() || !password}>{t("Sign in")}</Button>,
@@ -386,6 +386,38 @@ function Field({ label, hideLabel, grow, ...props }: { label: string; hideLabel?
     <View style={[styles.field, grow ? { flex: grow } : null]}>
       {hideLabel ? null : <Label>{label}</Label>}
       <Input accessibilityLabel={label} {...props} />
+    </View>
+  );
+}
+
+/** The password, with an eye to check what was typed: easy to mistype on a phone keyboard. */
+function PasswordField({ value, onChangeText }: { value: string; onChangeText: (v: string) => void }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <View style={styles.field}>
+      <Label>{t('Password')}</Label>
+      <View>
+        <Input
+          accessibilityLabel={t('Password')}
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={!shown}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
+          style={styles.passwordInput}
+        />
+        <Pressable
+          onPress={() => setShown(s => !s)}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={shown ? t('Hide password') : t('Show password')}
+          style={styles.eye}
+        >
+          {shown ? <EyeOff size={20} color={colors.mutedForeground} /> : <Eye size={20} color={colors.mutedForeground} />}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -630,6 +662,8 @@ const styles = StyleSheet.create({
   stepLabelActive: { color: colors.primaryStrong },
   form: { gap: 14 },
   field: { gap: 8 },
+  passwordInput: { paddingRight: 48 },
+  eye: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   fieldGroup: { gap: 10 },
   groupTitle: {
     color: colors.foreground,
