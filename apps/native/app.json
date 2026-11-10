@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vitalis",
     "slug": "vitalis-native",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "vitalis",
@@ -21,7 +21,7 @@
     },
     "android": {
       "package": "dev.vitalis.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#0E8B7F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
