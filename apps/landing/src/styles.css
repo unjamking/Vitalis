@@ -17,6 +17,8 @@
   }
 
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  /* The home page is one dark world; this keeps overscroll from flashing the paper sheet. */
+  html:has(#story) body { background: #073F3A; }
   body {
     @apply antialiased;
     background: hsl(var(--paper));
@@ -31,40 +33,136 @@
 }
 
 @layer components {
-  /* Type scale, ~1.33 steps. Display caps at 6rem. */
-  .hero-title { font-size: clamp(2.6rem, 1.5rem + 4.4vw, 5.75rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; max-width: 12ch; }
-  .beat-title { font-size: clamp(2rem, 1.3rem + 2.9vw, 4.25rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; max-width: 15ch; }
-  .section-title { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; }
-  .final-title { font-size: clamp(2.8rem, 1.5rem + 5.2vw, 6rem); font-weight: 800; line-height: 0.96; letter-spacing: -0.04em; }
+  /* Type scale, ~1.33 steps. Display caps at 6rem. Headlines speak in two voices: a medium white,
+     and one phrase (.accent, see components/Title.tsx) in bold mint. */
+  .hero-title { font-size: clamp(2.6rem, 1.5rem + 4.4vw, 5.75rem); font-weight: 500; line-height: 1; letter-spacing: -0.035em; max-width: 16ch; }
+  .beat-title { font-size: clamp(2rem, 1.3rem + 2.9vw, 4.25rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.03em; max-width: 20ch; }
+  .section-title { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; }
+  .panel-title { font-size: clamp(1.9rem, 1.3rem + 2vw, 3.25rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; }
+  .final-title { font-size: clamp(2.8rem, 1.5rem + 5.2vw, 6rem); font-weight: 500; line-height: 0.98; letter-spacing: -0.04em; }
+  .accent { font-style: normal; font-weight: 800; color: #9FE3D8; }
+
+  /* Panels: the page's content sits on rounded sheets of the apps' green, a step lighter than the page.
+     Solid colour, no blur. .well is the darker inset used for small tiles and rows inside or beside them. */
+  .panel {
+    position: relative; overflow: hidden; border-radius: 1.75rem;
+    background: linear-gradient(155deg, #0F6A62 0%, #0C5750 48%, #0A4A44 100%);
+    box-shadow: inset 0 1px 0 rgba(159, 227, 216, 0.16), 0 40px 70px -50px rgba(2, 24, 22, 0.9);
+  }
+  .well { border-radius: 1.125rem; background: #06332F; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+  .chip { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem; background: rgba(159, 227, 216, 0.14); color: #9FE3D8; }
+
+  /* Folding rows (native <details>): a plus that turns to a cross, a row that lights up when you
+     point at it or tab to it, and, where the browser can, a height that eases open. */
+  .fold summary { list-style: none; cursor: pointer; }
+  .fold summary::-webkit-details-marker { display: none; }
+  .fold summary:focus-visible { outline-offset: -3px; border-radius: 1.125rem; }
+  .fold .fold-plus { transition: transform 300ms var(--ease-out); }
+  .fold[open] > summary .fold-plus { transform: rotate(45deg); }
+  .fold.well { transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .fold.well:hover, .fold.well:focus-within { background-color: #083C37; box-shadow: inset 0 0 0 1px rgba(159, 227, 216, 0.4), 0 0 0 4px rgba(159, 227, 216, 0.08); }
+  .fold.well[open] { background-color: #0C5750; box-shadow: inset 0 0 0 1px rgba(159, 227, 216, 0.28); }
+  @supports (interpolate-size: allow-keywords) {
+    .fold { interpolate-size: allow-keywords; }
+    .fold::details-content { block-size: 0; overflow: clip; transition: block-size 350ms var(--ease-out), content-visibility 350ms allow-discrete; }
+    .fold[open]::details-content { block-size: auto; }
+  }
+
+  /* Small parts shared by the sample cards */
+  .tag { flex: none; border-radius: 9999px; background: rgba(255, 255, 255, 0.14); padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; color: #fff; }
+  .chip-ink { display: inline-block; border-radius: 9999px; background: rgba(19, 32, 31, 0.07); padding: 0.2rem 0.65rem; font-weight: 600; }
+  .batt { display: inline-block; width: 2.4rem; height: 0.55rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+  .batt span { display: block; height: 100%; border-radius: inherit; background: #9FE3D8; }
+
+  /* Waiting list: two choices that read as one switch, and a field that is clearly a field on dark green. */
+  .choice { display: flex; align-items: center; gap: 0.7rem; min-height: 3.25rem; padding: 0.6rem 1rem; border-radius: 0.9rem; background: #06332F; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background-color 200ms, box-shadow 200ms; }
+  .choice:has(:checked) { background: #0A4741; box-shadow: inset 0 0 0 2px #9FE3D8; }
+  .choice:has(:focus-visible) { outline: 3px solid #9FE3D8; outline-offset: 3px; }
+  .choice-dot { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 9999px; box-shadow: inset 0 0 0 2px #BFD8D5; }
+  .choice:has(:checked) .choice-dot { background: #9FE3D8; box-shadow: inset 0 0 0 2px #9FE3D8, inset 0 0 0 5px #0A4741; }
+  .field { background: #fff; color: hsl(var(--ink)); }
+  .field::placeholder { color: hsl(var(--muted)); }
+  .field[aria-invalid='true'] { box-shadow: 0 0 0 3px #FFB4B4; }
+
+  /* App section: the segmented switch, and the phones render sliding from one phone to the other. */
+  .tab { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 0.8rem; font-size: 0.9375rem; font-weight: 700; color: #BFD8D5; transition: background-color 200ms, color 200ms; }
+  .tab:hover { color: #fff; }
+  .tab[aria-selected='true'] { background: #9FE3D8; color: hsl(var(--ink)); }
+  .phones-img { position: absolute; left: 50%; top: 50%; width: 192%; max-width: none; transform: translate(-36.5%, -50%); transition: transform 900ms var(--ease-out); }
+  .phones-img[data-tab='responder'] { transform: translate(-64.5%, -54%); }
+  .tab-in { animation: tab-in 500ms var(--ease-out) both; }
+  /* One ring per compression, restarted by the counter (see CprCoach). */
+  .cpr-beat { position: absolute; inset: 0; border-radius: inherit; border: 2px solid #9FE3D8; animation: cpr-beat 500ms var(--ease-out) both; }
+
+  /* Watches: a soft light behind them. */
+  .watch-glow { position: absolute; inset: -12% -6%; background: radial-gradient(closest-side, rgba(159, 227, 216, 0.3), rgba(159, 227, 216, 0) 72%); pointer-events: none; }
+
+  /* The responder route follows real streets in the map still (.render/route/route.py made the path).
+     It is drawn in the still's own pixels, so its widths are in those pixels too: wider on small screens. */
+  .gps { view-timeline-name: --gps; }
+  .gps-line, .gps-halo { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
+  .gps-line { stroke: #fff; stroke-width: 26; }
+  .gps-halo { stroke: rgba(255, 255, 255, 0.22); stroke-width: 84; }
+  .gps-dot { fill: #9FE3D8; stroke: #fff; stroke-width: 12; r: 44px; offset-rotate: 0deg; offset-distance: 100%; }
+  @media (min-width: 640px) { .gps-line { stroke-width: 15; } .gps-halo { stroke-width: 48; } .gps-dot { r: 28px; stroke-width: 8; } }
+  @media (min-width: 1024px) { .gps-line { stroke-width: 8.5; } .gps-halo { stroke-width: 28; } .gps-dot { r: 17px; stroke-width: 5; } }
+  .route-node.gps-stop { transform: translate(-50%, -50%); }
 
   /* Story text sits in the panel under the city on phones, over it on large screens. */
   .beat { position: absolute; left: 1.25rem; right: 1.25rem; top: 0.25rem; will-change: opacity, transform; }
   @media (min-width: 640px) { .beat { left: 2rem; right: 2rem; } }
-  @media (min-width: 1024px) { .beat { right: auto; max-width: 46rem; } }
+  /* Wide enough for two or three lines in either language. Where a line runs out over the city,
+     a soft shadow in the page colour keeps it readable without dimming the picture. */
+  @media (min-width: 1024px) { .beat { right: auto; max-width: 64rem; text-shadow: 0 1px 2px rgba(4, 38, 35, 0.45), 0 0 32px rgba(7, 63, 58, 0.9); } }
 
-  .city-label { will-change: transform; pointer-events: none; }
+  /* Map labels: a dark badge with a coloured dot, the name, and a read-out in monospace.
+     Solid, not blurred: they move every frame, and a backdrop blur would cost the scroll its smoothness. */
+  .city-label {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.8rem 0.45rem 0.7rem; border-radius: 0.8rem;
+    background: #052B28; color: #fff; font-size: 0.875rem; white-space: nowrap; will-change: transform; pointer-events: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 12px 26px -10px rgba(2, 24, 22, 0.9);
+  }
   .city-label::after {
     content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px;
     background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
   }
+  .city-dot { position: relative; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 9999px; background: #fff; }
+  .city-label-sos .city-dot { background: #E14545; }
+  .city-label-aed .city-dot, .city-label-r2 .city-dot { background: #FFC24B; }
+  /* The SOS pings three times each time its label appears, then rests. */
+  .city-label-sos[data-on='1'] .city-dot::after {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid #E14545;
+    animation: ping 1.5s var(--ease-out) 3 both;
+  }
+
+  /* Chapter rail beside the city */
+  .rail { padding: 0.375rem; border-radius: 1rem; background: #052B28; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 30px -14px rgba(2, 24, 22, 0.9); }
+  .rail-item {
+    display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.5rem; padding: 0 0.85rem 0 0.75rem; border-radius: 0.7rem;
+    color: #BFD8D5; font-size: 0.875rem; font-weight: 600; text-align: left; transition: background-color 200ms, color 200ms;
+  }
+  .rail-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .rail-item[aria-current] { background: rgba(159, 227, 216, 0.16); color: #fff; }
+  .rail-item[aria-current] span { color: #9FE3D8; }
 
   .phone { border-radius: 2.6rem; background: hsl(var(--ink)); padding: 0.55rem; box-shadow: 0 40px 80px -40px rgba(7, 63, 58, 0.55); }
   .phone img { display: block; width: 100%; height: auto; border-radius: 2.1rem; }
 
   .watch-face { box-shadow: 0 0 0 10px #0d1716, 0 0 0 11px rgba(255, 255, 255, 0.08), 0 40px 70px -30px rgba(0, 0, 0, 0.7); }
 
-  .step-dot {
-    display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 9999px;
-    background: #0C5D57; color: #fff; font-weight: 800; font-size: 1.125rem; position: relative; z-index: 1;
-    box-shadow: 0 0 0 8px hsl(var(--paper));
+  /* A band of the city between two stretches of page: soft top and bottom edges. */
+  .scene-band { mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent); }
+
+  /* The closing view of the city rises out of the page: no top edge, whatever the crop. */
+  .scene-rise { mask-image: linear-gradient(to bottom, transparent, #000 22%); }
+
+  /* A numbered stop: on the map route, and beside each step in the list. */
+  .route-node {
+    position: absolute; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; flex: none;
+    border-radius: 9999px; background: #fff; color: hsl(var(--ink)); font-size: 0.8125rem; font-weight: 800;
+    transform: translateY(-50%); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(4, 38, 35, 0.5);
   }
-  @media (min-width: 1024px) {
-    .steps::before {
-      content: ''; position: absolute; left: 1.5rem; right: 0; top: 1.5rem; height: 2px;
-      background: linear-gradient(90deg, #0C5D57, #0E8B7F 70%, rgba(14, 139, 127, 0));
-      transform-origin: left;
-    }
-  }
+  .route-node-end { background: #9FE3D8; box-shadow: 0 0 0 6px rgba(159, 227, 216, 0.28), 0 0 0 14px rgba(159, 227, 216, 0.12), 0 6px 18px rgba(4, 38, 35, 0.5); }
 
   .scroll-cue { width: 18px; height: 28px; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 10px; position: relative; }
   .scroll-cue::after {
@@ -88,17 +186,26 @@
   .phone-rise-late { animation-range: entry 10% cover 50%; }
   .lift { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
   .lift-late { animation-range: entry 10% cover 55%; }
-  @media (min-width: 1024px) {
-    .steps::before { animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 55%; }
-  }
+  .reveal-x { animation: route-draw linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+  /* The route draws itself, with the dot at its head, as the map scrolls up the screen. */
+  .gps-line, .gps-halo { animation: gps-draw linear both; animation-timeline: --gps; animation-range: entry 45% cover 70%; }
+  .gps-dot { animation: gps-move linear both; animation-timeline: --gps; animation-range: entry 45% cover 70%; }
 }
 @keyframes phone-in { from { transform: translateY(90px) rotate(-3deg); } }
 @keyframes lift { from { transform: translateY(70px); } }
-@keyframes draw { from { transform: scaleX(0); } }
+@keyframes route-draw { from { clip-path: inset(-20% 100% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
+@keyframes gps-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gps-move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes cpr-beat { from { transform: scale(0.72); opacity: 0.95; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes tab-in { from { opacity: 0; transform: translateY(14px); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .rise, .city-in { animation: fade 300ms ease both; }
-  .phone-rise, .lift, .steps::before, .scroll-cue::after { animation: none !important; }
+  .phone-rise, .lift, .reveal-x, .gps-line, .gps-halo, .gps-dot, .scroll-cue::after, .city-dot::after, .cpr-beat { animation: none !important; }
+  .cpr-beat, .city-dot::after { opacity: 0; }
+  .tab-in { animation: fade 200ms ease both; }
+  .fold .fold-plus, .fold.well, .fold::details-content, .phones-img, .tab, .rail-item { transition: none; }
 }
 @keyframes fade { from { opacity: 0; } }

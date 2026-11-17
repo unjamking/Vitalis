@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { startSmoothScroll } from '../lib/scroll';
 import { Nav } from './Nav';
 import { CityStory } from './CityStory';
 import { AppSection } from './AppSection';
@@ -7,17 +9,21 @@ import { OrganisationsSection } from './OrganisationsSection';
 import { TrustSection } from './TrustSection';
 import { Closing } from './Closing';
 
-export const Home = () => (
-  <>
-    <Nav />
-    <main>
-      <div id="story"><CityStory /></div>
-      <AppSection />
-      <WatchSection />
-      <ResponderSection />
-      <OrganisationsSection />
-      <TrustSection />
-      <div id="get"><Closing /></div>
-    </main>
-  </>
-);
+export const Home = () => {
+  useEffect(startSmoothScroll, []);
+
+  return (
+    <>
+      <Nav />
+      <main>
+        <div id="story"><CityStory /></div>
+        <AppSection />
+        <WatchSection />
+        <ResponderSection />
+        <OrganisationsSection />
+        <TrustSection />
+        <div id="get"><Closing /></div>
+      </main>
+    </>
+  );
+};

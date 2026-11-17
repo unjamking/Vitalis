@@ -1,30 +1,33 @@
 import { BadgeCheck, Phone, ShieldCheck } from 'lucide-react';
 import { useLang } from '../i18n';
+import { Title } from '../components/Title';
 
 const ICONS = [BadgeCheck, Phone, ShieldCheck];
 
-/** Three plain promises, set as columns with rules rather than cards. */
+/** Three plain promises on one panel. */
 export const TrustSection = () => {
   const { t } = useLang();
   return (
-    <section className="bg-paper text-ink py-24 sm:py-32">
+    <section className="bg-page text-white pb-24 sm:pb-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <h2 className="section-title max-w-[18ch]">{t.trust.title}</h2>
-        <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-ink/15">
-          {t.trust.items.map((it, i) => {
-            const Icon = ICONS[i];
-            return (
-              <div key={it.title} className="md:px-8 md:first:pl-0 md:last:pr-0">
-                <h3 className="flex items-center gap-3 text-xl font-bold">
-                  <Icon size={22} className="text-green shrink-0" aria-hidden />
-                  {it.title}
-                </h3>
-                <p className="mt-3 text-muted leading-relaxed">{it.body}</p>
-              </div>
-            );
-          })}
+        <div className="panel lift p-7 sm:p-10 lg:p-14">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+            <Title text={t.trust.title} accent={t.trust.accent} className="panel-title max-w-[18ch]" />
+            <a href="/privacy" className="font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white">{t.trust.privacy}</a>
+          </div>
+          <div className="mt-10 grid gap-3 md:grid-cols-3">
+            {t.trust.items.map((it, i) => {
+              const Icon = ICONS[i];
+              return (
+                <div key={it.title} className="well p-6 sm:p-7">
+                  <span className="chip" aria-hidden><Icon size={22} /></span>
+                  <h3 className="mt-5 text-xl font-bold">{it.title}</h3>
+                  <p className="mt-2 text-mist leading-relaxed">{it.body}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <a href="/privacy" className="mt-12 inline-block font-semibold underline underline-offset-4 decoration-ink/30 hover:decoration-ink">{t.trust.privacy}</a>
       </div>
     </section>
   );

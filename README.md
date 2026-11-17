@@ -27,7 +27,9 @@ All of them talk to one API: [`apps/api`](apps/api/README.md) (Express, MongoDB,
 5. The responder opens a handover summary (allergies, medication, conditions, timeline) for the ambulance crew.
 6. The console shows it all live and flags calls with no responder after 60 seconds.
 
-Taking the CPR or AED course in the app turns a citizen into a responder.
+The CPR and AED course in the app teaches the basics; it is not a certification. To become a responder a citizen completes hands-on training at the Red Cross centre and is certified there.
+
+> Not yet true in the code: passing the in-app quiz still issues a certificate and promotes the account to `student_responder` (`apps/api/src/modules/training/training.routes.ts`). Until that changes, the app lets people on duty without Red Cross certification.
 
 ## Logo and app icons
 

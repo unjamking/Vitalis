@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 /**
  * Production HTML: a Content-Security-Policy (only this site, the API and Google Fonts; the
  * /track page's OpenStreetMap frame), absolute share-image and canonical URLs for whichever domain
- * the site runs on (VITE_SITE_URL), and /privacy and /terms as real files so a static host
+ * the site runs on (VITE_SITE_URL), and /privacy, /terms and /verify as real files so a static host
  * serves them without rewrite rules. Dev is left alone: Vite's dev server needs inline scripts.
  */
 const productionHtml = (env: Record<string, string>): Plugin => {
@@ -35,7 +35,7 @@ const productionHtml = (env: Record<string, string>): Plugin => {
       .replace('<meta property="og:type" content="website" />', `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${site}/" />\n    <link rel="canonical" href="${site}/" />`),
     closeBundle: () => {
       const home = readFileSync(path.join(outDir, 'index.html'), 'utf8');
-      for (const page of ['privacy', 'terms']) {
+      for (const page of ['privacy', 'terms', 'verify']) {
         mkdirSync(path.join(outDir, page), { recursive: true });
         writeFileSync(path.join(outDir, page, 'index.html'), home.replaceAll(`href="${site}/"`, `href="${site}/${page}"`).replaceAll(`content="${site}/"`, `content="${site}/${page}"`));
       }

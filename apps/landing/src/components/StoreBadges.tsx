@@ -4,6 +4,8 @@ import { useLang } from '../i18n';
 // Set these once the apps are live in the stores. Until then the buttons say so honestly.
 const IOS = import.meta.env.VITE_APP_STORE_URL as string | undefined;
 const ANDROID = import.meta.env.VITE_PLAY_STORE_URL as string | undefined;
+/** True until both apps are in their stores: the page offers the waiting list meanwhile. */
+export const storesPending = !IOS || !ANDROID;
 
 export const StoreBadges = ({ dark = false }: { dark?: boolean }) => {
   const { t } = useLang();

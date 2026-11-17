@@ -3,7 +3,7 @@ import { LegalPage, type LegalDoc } from './Legal';
 // DRAFT, written from what the code actually does. Before launch: a lawyer reviews it against
 // Albanian Law 124/2024 on personal data protection, and the [bracketed] details are filled in.
 // When the substance changes, bump PRIVACY_VERSION in apps/api/src/models/User.ts.
-const UPDATED = { sq: '2 nëntor 2026', en: '2 November 2026' };
+const UPDATED = { sq: '16 nëntor 2026', en: '16 November 2026' };
 
 const sq: LegalDoc = {
   title: 'Politika e privatësisë',
@@ -20,6 +20,7 @@ const sq: LegalDoc = {
         'Vendndodhja: kur dërgoni një SOS ose paraqitje sigurie; për ndihmësit, edhe në sfond ndërsa janë në shërbim.',
         'SOS-et dhe paraqitjet e sigurisë: koha, vendi, statusi dhe kush u përgjigj. PIN-et ruhen vetëm të koduara.',
         'Trajnimi: kurset, rezultatet dhe certifikatat.',
+        'Lista e pritjes në këtë faqe: adresa e email-it ose numri i telefonit që lini, dhe nëse u regjistruat si qytetar apo si mjek, infermier ose ndihmës i certifikuar.',
         'Ajo që publikoni vetë: postime në komunitet, kërkesa për gjak ose furnizime, aplikime si mjek (përfshirë dokumentin PDF).',
         'Foto dhe video nga droni i dërguar te një emergjencë, të ruajtura 30 ditë.',
       ],
@@ -30,6 +31,7 @@ const sq: LegalDoc = {
         'Për t’ju dërguar ndihmë kur dërgoni një SOS, dhe për t’u treguar ndihmësve ato fakte mjekësore që ndikojnë në trajtimin tuaj.',
         'Për të njoftuar kontaktin tuaj të urgjencës kur dërgoni një SOS ose humbisni një paraqitje sigurie.',
         'Për të vërtetuar certifikatat e trajnimit (kodi QR).',
+        'Për t’ju njoftuar kur aplikacioni të jetë i disponueshëm dhe, nëse u regjistruat në listën e pritjes si mjek, infermier ose ndihmës, për t’ju kontaktuar për verifikimin.',
         'Të dhënat shëndetësore i përpunojmë vetëm me pëlqimin tuaj të qartë, të dhënë gjatë regjistrimit.',
       ],
     },
@@ -94,6 +96,7 @@ const en: LegalDoc = {
         'Location: when you send an SOS or a safety check-in; for responders, also in the background while on duty.',
         'SOS calls and safety check-ins: time, place, status and who responded. PINs are stored only as hashes.',
         'Training: courses, scores and certificates.',
+        'Waiting list on this website: the email address or phone number you leave, and whether you joined as a citizen or as a doctor, nurse or certified responder.',
         'What you post yourself: community posts, blood or supply requests, doctor applications (including the PDF).',
         'Photos and video from a drone sent to an emergency, kept for 30 days.',
       ],
@@ -104,6 +107,7 @@ const en: LegalDoc = {
         'To send you help when you send an SOS, and to show responders the medical facts that change how they treat you.',
         'To alert your emergency contact when you send an SOS or miss a safety check-in.',
         'To verify training certificates (QR code).',
+        'To tell you when the app is available and, if you joined the waiting list as a doctor, nurse or responder, to contact you about verification.',
         'We process health data only with your explicit consent, given at sign-up.',
       ],
     },

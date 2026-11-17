@@ -2,7 +2,7 @@ import { LegalPage, type LegalDoc } from './Legal';
 
 // DRAFT, written from what the product actually does. Before launch: a lawyer reviews it against
 // Albanian law and the [bracketed] details are filled in.
-const UPDATED = { sq: '2 nëntor 2026', en: '2 November 2026' };
+const UPDATED = { sq: '16 nëntor 2026', en: '16 November 2026' };
 
 const sq: LegalDoc = {
   title: 'Kushtet e përdorimit',
@@ -39,7 +39,7 @@ const sq: LegalDoc = {
       h: 'Ndihmësit',
       li: [
         'Ndihmësit janë vullnetarë. Shkojnë në shërbim kur duan dhe mund ta refuzojnë çdo thirrje.',
-        'Certifikata e Vitalis tregon që keni kaluar kursin e masazhit të zemrës ose të defibrilatorit në aplikacion. Nuk është licencë profesionale.',
+        'Certifikata e Vitalis tregon që keni kaluar kursin e masazhit të zemrës ose të defibrilatorit në aplikacion. Nuk është licencë profesionale dhe, e vetme, nuk ju kualifikon si ndihmës: për këtë duhet trajnimi i certifikuar në qendrën e Kryqit të Kuq.',
         'Mjekët dhe infermierët verifikohen nga ekipi ynë sipas dokumenteve që dërgojnë.',
         'Ndihmoni vetëm kur është e sigurt për ju.',
       ],
@@ -98,7 +98,7 @@ const en: LegalDoc = {
       h: 'Responders',
       li: [
         'Responders are volunteers. They go on duty when they choose and may decline any call.',
-        'A Vitalis certificate shows you passed the in-app CPR or defibrillator course. It is not a professional licence.',
+        'A Vitalis certificate shows you passed the in-app CPR or defibrillator course. It is not a professional licence and does not, on its own, qualify you as a responder: that takes certified training at the Red Cross centre.',
         'Doctors and nurses are verified by our team from the documents they send.',
         'Help only when it is safe for you to do so.',
       ],
