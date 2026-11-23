@@ -41,7 +41,7 @@ export const en = {
     chaptersLabel: 'Story chapters',
     pause: 'Pause the animation',
     play: 'Play the animation',
-    telemetry: { toPatient: 'to the patient', arrived: 'arrived', min: 'min' },
+    telemetry: { toPatient: 'to the patient', arrived: 'arrived', min: 'min', sinceAlert: 'since the alert' },
     credit: 'The real centre of Tirana, built from OpenStreetMap.',
   },
   app: {
@@ -79,6 +79,23 @@ export const en = {
       'Your Medical ID and a direct line to 127, even offline.',
     ],
     platforms: 'Apple Watch and Wear OS.',
+    // The two watch demos. They follow the watch app (apps/watch/README.md) and never send anything.
+    demo: {
+      note: 'Try both. Nothing is sent.',
+      apple: {
+        label: 'Apple Watch · SOS', aria: 'SOS: press and hold for three seconds (demo, nothing is sent)',
+        hold: 'hold', holding: 'keep holding', sending: 'Sending SOS in', cancel: 'Cancel',
+        sent: 'Now an SOS would go out with your location. This is a demo: nothing was sent.',
+        cancelled: 'Cancelled. Nothing was sent.', again: 'Again',
+        caption: 'Hold for three seconds. A three-second countdown still lets you cancel.',
+      },
+      wear: {
+        label: 'Wear OS · Heart check', start: 'Simulate this reading', ok: 'I’m OK',
+        silenced: 'Fine. The watch won’t ask again for 30 minutes.',
+        sent: 'No answer: now a heart SOS would go out. This is a demo: nothing was sent.',
+        caption: 'Resting heart rate at 150 or above, or 40 or below, for four minutes: the watch asks. No answer in 30 seconds sends an SOS.',
+      },
+    },
     // The heart check as the watch apps run it (apps/watch/README.md): 150 bpm at rest for 4 minutes, then 30 seconds to answer.
     vitals: { sample: 'Example', label: 'Resting heart rate', unit: 'bpm', held: 'for 4 minutes', ask: 'Are you OK?', after: 'No answer in 30 seconds sends an SOS.' },
     appleAlt: 'Vitalis on Apple Watch: the SOS button above the heart card.',

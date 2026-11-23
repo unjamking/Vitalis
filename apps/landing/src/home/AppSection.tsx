@@ -13,12 +13,27 @@ const CprCoach = () => {
   const { t } = useLang();
   const [on, setOn] = useState(false);
   const [n, setN] = useState(0);
+  const audio = useRef<AudioContext | null>(null);
   useEffect(() => {
     if (!on) return;
-    setN(1);
-    const id = setInterval(() => setN((v) => (v % 30) + 1), 60_000 / BPM);
+    // A short, soft tick per compression, as the phone gives it. The context is made on the click (browsers want a gesture).
+    const tick = () => {
+      const ac = audio.current;
+      if (!ac) return;
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.08);
+    };
+    setN(1); tick();
+    const id = setInterval(() => { setN((v) => (v % 30) + 1); tick(); }, 60_000 / BPM);
     return () => clearInterval(id);
   }, [on]);
+  useEffect(() => () => { audio.current?.close(); }, []);
+  const toggle = () => {
+    if (!on && typeof AudioContext !== 'undefined') { audio.current ??= new AudioContext(); audio.current.resume(); }
+    setOn(!on);
+  };
   return (
     <>
       <div className="well mt-6 p-4">
@@ -36,7 +51,7 @@ const CprCoach = () => {
           {t.app.cpr.count}
           <span className="font-mono tabular-nums"><span className="text-lg font-bold text-white">{String(on ? n : 0).padStart(2, '0')}</span> / 30</span>
         </p>
-        <button type="button" aria-pressed={on} onClick={() => setOn(!on)} className="mt-3 h-11 w-full rounded-xl bg-mint px-4 text-sm font-bold text-ink transition-colors hover:bg-white">
+        <button type="button" aria-pressed={on} onClick={toggle} className="mt-3 h-11 w-full rounded-xl bg-mint px-4 text-sm font-bold text-ink transition-colors hover:bg-white">
           {on ? t.app.cpr.stop : t.app.cpr.start}
         </button>
       </div>

@@ -25,8 +25,11 @@ const PRIORITY: LabelKey[] = ['sos', 'r1', 'r2', 'aed'];
 // (tirana-geo.json) measured in metres, and where the SOS sits on the real map.
 const RUN: Record<'r1' | 'r2', [from: number, to: number, metres: number]> = { r1: [28, 66, 678], r2: [44, 84, 888] };
 const AED_TO_PATIENT = 420;                 // metres along the runner's route, from the defibrillator on
-const PATIENT = '41.3261° N, 19.8199° E';   // by the National Gallery
 const PACE = 180;                           // metres a minute: a steady run
+// The story's clock, kept in step with the runners: the first one's 678 m at PACE take frames 28 to 66,
+// so a frame stands for about six seconds. The SOS label counts from the alert (frame 14) on that clock.
+const SOS_FRAME = 14, SECONDS_PER_FRAME = (RUN.r1[2] / PACE) * 60 / (RUN.r1[1] - RUN.r1[0]);
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // How far a runner still has to go at a frame. The render eases each run in and out, so this does too.
 const remaining = (k: 'r1' | 'r2', frame: number) => {
   const [from, to, metres] = RUN[k];
@@ -74,6 +77,10 @@ export const CityStory = () => {
         const [from, to] = LABEL_RANGE[k];
         let on = A[2] > 0 && f >= from && f <= to && x > 24 && x < cw - 24 && y > 96 && y < ch - 24;
         const tele = teleEls.current[k];
+        if (tele && k === 'sos') {
+          const out = `${clock(Math.max(0, frame - SOS_FRAME) * SECONDS_PER_FRAME)} ${words.current.sinceAlert}`;
+          if (tele.textContent !== out) tele.textContent = out;
+        }
         if (tele && (k === 'r1' || k === 'r2')) {
           const m = Math.round(remaining(k, frame) / 10) * 10;
           const out = m < 20 ? words.current.arrived : `${m} m · ${Math.max(1, Math.round(m / PACE))} ${words.current.min}`;
@@ -119,15 +126,15 @@ export const CityStory = () => {
             <span className="city-dot" />
             <span className="flex flex-col">
               <span className="font-semibold leading-tight">{t.story.labels[k]}</span>
-              <span ref={(el) => { teleEls.current[k] = el; }} className={`font-mono text-xs leading-tight text-mist tabular-nums ${k === 'sos' ? 'hidden sm:inline' : ''}`}>
-                {k === 'sos' ? PATIENT : k === 'aed' ? `${AED_TO_PATIENT} m ${t.story.telemetry.toPatient}` : ''}
+              <span ref={(el) => { teleEls.current[k] = el; }} className="font-mono text-xs leading-tight text-mist tabular-nums">
+                {k === 'aed' ? `${AED_TO_PATIENT} m ${t.story.telemetry.toPatient}` : ''}
               </span>
             </span>
           </span>
         ))}
       </div>
 
-      <div ref={text} className="mx-auto max-w-4xl px-5 pt-[13svh] text-center [text-shadow:0_1px_2px_rgba(4,38,35,0.45),0_0_32px_rgba(7,63,58,0.9)] sm:px-8 lg:pt-[15svh]">
+      <div ref={text} className="mx-auto max-w-5xl px-5 pt-[13svh] text-center [text-shadow:0_1px_2px_rgba(4,38,35,0.45),0_0_32px_rgba(7,63,58,0.9)] sm:px-8 lg:pt-[15svh]">
         <Title as="h1" text={t.hero.title} accent={t.hero.accent} className="hero-title rise mx-auto" />
         <p className="rise rise-2 mx-auto mt-5 max-w-[46ch] text-lg text-mist leading-relaxed lg:mt-6 lg:text-xl">{t.hero.lead}</p>
         <div className="rise rise-3 mx-auto mt-7 w-fit [text-shadow:none]"><StoreBadges dark /></div>

@@ -35,12 +35,14 @@
 @layer components {
   /* Type scale, ~1.33 steps. Display caps at 6rem. Headlines speak in two voices: a medium white,
      and one phrase (.accent, see components/Title.tsx) in bold mint. */
-  .hero-title { font-size: clamp(2.6rem, 1.5rem + 4.4vw, 5.75rem); font-weight: 500; line-height: 1; letter-spacing: -0.035em; max-width: 16ch; }
+  .hero-title { font-size: clamp(2.6rem, 1.5rem + 4.4vw, 5.75rem); font-weight: 500; line-height: 1; letter-spacing: -0.035em; }
   .beat-title { font-size: clamp(2rem, 1.3rem + 2.9vw, 4.25rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.03em; max-width: 20ch; }
   .section-title { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; }
   .panel-title { font-size: clamp(1.9rem, 1.3rem + 2vw, 3.25rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; }
   .final-title { font-size: clamp(2.8rem, 1.5rem + 5.2vw, 6rem); font-weight: 500; line-height: 0.98; letter-spacing: -0.04em; }
   .accent { font-style: normal; font-weight: 800; color: #9FE3D8; }
+  /* The hero breathes in two lines: the plain phrase, then the mint one, lit softly from within. */
+  .hero-title .accent { display: block; text-shadow: 0 1px 2px rgba(4, 38, 35, 0.45), 0 0 36px rgba(159, 227, 216, 0.28); }
 
   /* Panels: the page's content sits on rounded sheets of the apps' green, a step lighter than the page.
      Solid colour, no blur. .well is the darker inset used for small tiles and rows inside or beside them. */
@@ -95,6 +97,9 @@
   .cpr-beat { position: absolute; inset: 0; border-radius: inherit; border: 2px solid #9FE3D8; animation: cpr-beat 500ms var(--ease-out) both; }
 
   /* Watches: a soft light behind them. */
+  /* The watches to try: a metal case round a dark screen, and the ring that fills while SOS is held. */
+  .watch-case { background: linear-gradient(145deg, #C3C9CA, #5E6567 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 40px -18px rgba(2, 24, 22, 0.9); }
+  .hold-ring { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hold-fill 3s linear forwards; }
   .watch-glow { position: absolute; inset: -12% -6%; background: radial-gradient(closest-side, rgba(159, 227, 216, 0.3), rgba(159, 227, 216, 0) 72%); pointer-events: none; }
 
   /* The responder route follows real streets in the map still (.render/route/route.py made the path).
@@ -118,13 +123,18 @@
   /* Map labels: a dark badge with a coloured dot, the name, and a read-out in monospace.
      Solid, not blurred: they move every frame, and a backdrop blur would cost the scroll its smoothness. */
   .city-label {
-    display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.8rem 0.45rem 0.7rem; border-radius: 0.8rem;
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 1rem 0.45rem 0.8rem; border-radius: 9999px;
     background: #052B28; color: #fff; font-size: 0.875rem; white-space: nowrap; will-change: transform; pointer-events: none;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 12px 26px -10px rgba(2, 24, 22, 0.9);
   }
+  /* A capsule on a short stem, ending in a pin on the spot it names. */
   .city-label::after {
-    content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px;
-    background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
+    content: ''; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 10px;
+    background: rgba(255, 255, 255, 0.55); transform: translateX(-50%);
+  }
+  .city-label::before {
+    content: ''; position: absolute; left: 50%; top: calc(100% + 8px); width: 5px; height: 5px; border-radius: 9999px;
+    background: #fff; transform: translateX(-50%);
   }
   .city-dot { position: relative; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 9999px; background: #fff; }
   .city-label-sos .city-dot { background: #E14545; }
@@ -198,6 +208,7 @@
 @keyframes gps-move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 @keyframes cpr-beat { from { transform: scale(0.72); opacity: 0.95; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes hold-fill { to { stroke-dashoffset: 0; } }
 @keyframes tab-in { from { opacity: 0; transform: translateY(14px); } }
 
 @media (prefers-reduced-motion: reduce) {

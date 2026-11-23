@@ -42,7 +42,7 @@ export const sq: Copy = {
     chaptersLabel: 'Kapitujt e historisë',
     pause: 'Ndalo animacionin',
     play: 'Luaj animacionin',
-    telemetry: { toPatient: 'larg pacientit', arrived: 'mbërriti', min: 'min' },
+    telemetry: { toPatient: 'larg pacientit', arrived: 'mbërriti', min: 'min', sinceAlert: 'nga alarmi' },
     credit: 'Qendra e vërtetë e Tiranës, ndërtuar nga OpenStreetMap.',
   },
   app: {
@@ -78,6 +78,22 @@ export const sq: Copy = {
       'ID-ja jote mjekësore dhe një linjë e drejtpërdrejtë me 127, edhe pa internet.',
     ],
     platforms: 'Apple Watch dhe Wear OS.',
+    demo: {
+      note: 'Provoji të dyja. Nuk dërgohet asgjë.',
+      apple: {
+        label: 'Apple Watch · SOS', aria: 'SOS: shtyp dhe mbaj për tre sekonda (demonstrim, nuk dërgohet asgjë)',
+        hold: 'mbaj', holding: 'vazhdo ta mbash', sending: 'SOS dërgohet pas', cancel: 'Anulo',
+        sent: 'Tani do të dërgohej një SOS me vendndodhjen tënde. Ky është demonstrim: nuk u dërgua asgjë.',
+        cancelled: 'U anulua. Nuk u dërgua asgjë.', again: 'Sërish',
+        caption: 'Mbaje për tre sekonda. Një numërim mbrapsht prej tre sekondash të lejon ende ta anulosh.',
+      },
+      wear: {
+        label: 'Wear OS · Kontrolli i zemrës', start: 'Simulo këtë lexim', ok: 'Jam mirë',
+        silenced: 'Në rregull. Ora nuk të pyet përsëri për 30 minuta.',
+        sent: 'Pa përgjigje: tani do të dërgohej një SOS për zemrën. Ky është demonstrim: nuk u dërgua asgjë.',
+        caption: 'Rrahjet e zemrës në qetësi 150 ose më shumë, ose 40 ose më pak, për katër minuta: ora të pyet. Pa përgjigje për 30 sekonda dërgohet SOS.',
+      },
+    },
     vitals: { sample: 'Shembull', label: 'Rrahjet e zemrës në qetësi', unit: 'rrahje/min', held: 'për 4 minuta', ask: 'A je mirë?', after: 'Pa përgjigje për 30 sekonda, dërgohet një SOS.' },
     appleAlt: 'Vitalis në Apple Watch: butoni SOS mbi kartën e zemrës.',
     wearAlt: 'Vitalis në një orë të rrumbullakët Wear OS: butoni SOS.',
